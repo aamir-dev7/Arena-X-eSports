@@ -1,0 +1,242 @@
+:root {
+  /* Obsidian & Platinum Luxury Palette */
+  --bg-canvas: #07090C;
+  --bg-surface: #0C0F15;
+  --bg-surface-elevated: #11151F;
+  --bg-glass: rgba(12, 15, 21, 0.82);
+  --bg-overlay: rgba(5, 7, 10, 0.88);
+
+  /* Borders & Dividers */
+  --border-subtle: #181E29;
+  --border-medium: #222B3A;
+  --border-bright: #334155;
+  --border-focus: #FFFFFF;
+
+  /* Typography */
+  --text-white: #FFFFFF;
+  --text-primary: #F1F5F9;
+  --text-secondary: #94A3B8;
+  --text-muted: #8B99AD;
+  --text-dark: #07090C;
+
+  /* Arena X brand (matches the Android app's crimson identity) */
+  --brand-crimson: #FF2A44;
+  --brand-crimson-deep: #B30E26;
+  --brand-glow: rgba(255, 42, 68, 0.22);
+  --brand-glow-soft: rgba(255, 42, 68, 0.09);
+
+  /* Tactical Neon Accents */
+  --accent-emerald: #10B981;
+  --accent-emerald-glow: rgba(16, 185, 129, 0.2);
+  --accent-amber: #F59E0B;
+  --accent-amber-glow: rgba(245, 158, 11, 0.2);
+  --accent-crimson: #EF4444;
+  --accent-crimson-glow: rgba(239, 68, 68, 0.2);
+  --accent-sky: #38BDF8;
+  --accent-sky-glow: rgba(56, 189, 248, 0.2);
+
+  /* Elevation */
+  --shadow-soft: 0 6px 22px rgba(0, 0, 0, 0.35);
+  --shadow-lift: 0 14px 34px rgba(0, 0, 0, 0.5);
+  --shadow-brand: 0 8px 26px rgba(255, 42, 68, 0.18);
+
+  /* Radius Constraints: Strict 2px to 7px */
+  --r-xs: 2px;
+  --r-sm: 3px;
+  --r-md: 4px;
+  --r-lg: 6px;
+  --r-xl: 7px;
+
+  /* 60 FPS GPU Motion Curves */
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+  --transition-fast: 150ms var(--ease-expo);
+  --transition-normal: 240ms var(--ease-expo);
+  --transition-slow: 400ms var(--ease-expo);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 13px;
+  line-height: 1.45;
+  overflow: hidden;
+  height: 100dvh;
+  width: 100vw;
+  user-select: none;
+}
+
+/* Operational identifiers and inputs must be copyable */
+.mono, input, textarea, .data-table, .badge {
+  user-select: text;
+}
+
+/* Keyboard focus visibility (was globally suppressed) */
+:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 2px;
+  border-radius: var(--r-xs);
+}
+button:focus-visible,
+.nav-tab-btn:focus-visible {
+  outline: 2px solid var(--border-focus);
+  outline-offset: 1px;
+}
+
+/* Custom Sleek Scrollbars */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+::-webkit-scrollbar-track {
+  background: var(--bg-canvas);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--border-medium);
+  border-radius: var(--r-xs);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text-muted);
+}
+
+/* Button & Interactive Resets */
+button, input, select, textarea {
+  font-family: inherit;
+  font-size: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  outline: none;
+}
+
+button {
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border-radius: var(--r-md);
+  transition:
+    transform var(--transition-fast),
+    background var(--transition-fast),
+    border-color var(--transition-fast),
+    color var(--transition-fast),
+    box-shadow var(--transition-fast);
+}
+
+button:active {
+  transform: scale(0.975);
+}
+
+/* Base Utility Classes */
+.mono {
+  font-family: "JetBrains Mono", "Courier New", monospace;
+  font-size: 12px;
+  letter-spacing: -0.3px;
+}
+
+.text-xs { font-size: 11px; }
+.text-sm { font-size: 12px; }
+.text-base { font-size: 13px; }
+.font-bold { font-weight: 700; }
+.font-semibold { font-weight: 600; }
+.font-medium { font-weight: 500; }
+
+.text-white { color: var(--text-white); }
+.text-secondary { color: var(--text-secondary); }
+.text-muted { color: var(--text-muted); }
+.text-emerald { color: var(--accent-emerald); }
+.text-amber { color: var(--accent-amber); }
+.text-crimson { color: var(--accent-crimson); }
+.text-sky { color: var(--accent-sky); }
+
+/* Status Badges */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: var(--r-sm);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+}
+.badge-emerald {
+  background: rgba(16, 185, 129, 0.12);
+  color: var(--accent-emerald);
+  border: 1px solid rgba(16, 185, 129, 0.28);
+}
+.badge-amber {
+  background: rgba(245, 158, 11, 0.12);
+  color: var(--accent-amber);
+  border: 1px solid rgba(245, 158, 11, 0.28);
+}
+.badge-crimson {
+  background: rgba(239, 68, 68, 0.12);
+  color: var(--accent-crimson);
+  border: 1px solid rgba(239, 68, 68, 0.28);
+}
+.badge-sky {
+  background: rgba(56, 189, 248, 0.12);
+  color: var(--accent-sky);
+  border: 1px solid rgba(56, 189, 248, 0.28);
+}
+.badge-muted {
+  background: rgba(148, 163, 184, 0.1);
+  color: var(--text-secondary);
+  border: 1px solid rgba(148, 163, 184, 0.2);
+}
+
+/* Glass & Surfaces */
+.surface-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-lg);
+  transition: border-color var(--transition-fast), background var(--transition-fast), box-shadow var(--transition-normal);
+}
+.surface-card:hover {
+  border-color: var(--border-medium);
+  box-shadow: var(--shadow-soft);
+}
+
+/* --------------------------------------------------------------------------
+   Polish: selection, focus, scroll surfaces
+   -------------------------------------------------------------------------- */
+::selection {
+  background: var(--brand-glow);
+  color: #FFFFFF;
+}
+
+.main-viewport::-webkit-scrollbar { width: 8px; }
+.main-viewport::-webkit-scrollbar-thumb {
+  background: var(--border-medium);
+  border-radius: 8px;
+  border: 2px solid var(--bg-canvas);
+}
+.main-viewport::-webkit-scrollbar-thumb:hover { background: var(--border-bright); }
+
+.data-table-container::-webkit-scrollbar { height: 8px; }
+.data-table-container::-webkit-scrollbar-thumb {
+  background: var(--border-medium);
+  border-radius: 8px;
+}
+
+/* Numbers should never wobble */
+.stat-card-val,
+.data-table td,
+.mono { font-variant-numeric: tabular-nums; }
+
+/* Utility helpers used by newer markup */
+.stack { display: flex; flex-direction: column; gap: 10px; }
+.row-between { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }

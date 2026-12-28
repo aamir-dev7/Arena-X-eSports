@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="description" content="Arena X — Esports Tournament Admin Command Center">
+  <meta name="theme-color" content="#07090C">
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="color-scheme" content="dark" />
+  <title>Arena X — Admin Command Center</title>
+  
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='20' fill='%2307090C'/><text y='.9em' font-size='70' x='15' fill='%23FFFFFF' font-family='sans-serif' font-weight='900'>AX</text></svg>" />
+
+  <!-- Obsidian & Platinum Luxury Styling -->
+  <link rel="stylesheet" href="css/theme.css?v=20261221a" />
+  <link rel="stylesheet" href="css/layout.css?v=20261228a" />
+  <link rel="stylesheet" href="css/components.css?v=20261221a" />
+  <link rel="stylesheet" href="css/analytics.css?v=20261221b" />
+  <link rel="stylesheet" href="css/operations.css?v=20261221a" />
+  <link rel="stylesheet" href="css/admin-users.css?v=20261220a" />
+  <link rel="stylesheet" href="css/login.css?v=20261221a" />
+</head>
+<body>
+
+  <!-- ======================================================================
+       MASTER APP SHELL
+       ====================================================================== -->
+  <div id="app-root">
+
+    <!-- Sidebar + Topbar Shell -->
+<div id="drawer-backdrop" class="drawer-backdrop" hidden></div>
+
+<aside id="sidebar" class="sidebar" aria-label="Primary navigation">
+  <div class="sidebar-head">
+    <div class="brand-badge">
+      <img class="brand-logo" src="assets/app_logo.webp" alt="Arena X logo" />
+      <span class="brand-word">ARENA X</span>
+    </div>
+    <button id="btn-drawer-close" class="icon-btn" aria-label="Close menu">✕</button>
+  </div>
+
+  <div class="pulse-indicator" id="engine-status" title="Engine connection">
+    <div class="pulse-dot"></div>
+    <span>ENGINE ONLINE</span>
+  </div>
+
+  <nav class="nav-tabs" role="tablist" aria-label="Admin sections">
+    <button class="nav-tab-btn active" data-tab="analytics" aria-current="page" title="Analytics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15l3-4 3 3 5-7"/></svg><span>Analytics</span></button>
+    <button class="nav-tab-btn" data-tab="operations" title="Operations"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v5a5 5 0 0 1-10 0V4Z"/><path d="M17 5h3v2a3 3 0 0 1-3 3"/><path d="M7 5H4v2a3 3 0 0 0 3 3"/></svg><span>Operations</span></button>
+    <button class="nav-tab-btn" data-tab="payments" title="Payments"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20"/><circle cx="17" cy="15" r="1.2" fill="currentColor" stroke="none"/></svg><span>Payments</span></button>
+    <button class="nav-tab-btn" data-tab="users" title="Users"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.4"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16.5 5.2a3.4 3.4 0 0 1 0 6.6"/><path d="M18 20a6.4 6.4 0 0 0-2-4.6"/></svg><span>Users</span></button>
+    <button class="nav-tab-btn" data-tab="settings" title="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1 1.55V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 9 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-1.55-1H3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 4.6 9a1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-1.55V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9v.09a1.7 1.7 0 0 0 1.55 1H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.55 1Z"/></svg><span>Settings</span></button>
+  </nav>
+
+  <div class="sidebar-foot">
+    <div class="admin-chip">
+      <div class="admin-avatar">AX</div>
+      <div class="admin-chip-meta">
+        <strong>ADMIN</strong>
+        <span id="admin-email-label">Signed in</span>
+      </div>
+    </div>
+    <button id="btn-lock" class="btn-lock" title="Lock Console" aria-label="Lock Console">🔒 <span>Lock Console</span></button>
+  </div>
+</aside>
+
+<div class="app-body">
+  <header class="topbar">
+    <button id="btn-drawer" class="icon-btn" aria-label="Open menu" aria-controls="sidebar" aria-expanded="false">☰</button>
+
+    <div class="topbar-title">
+      <h1 id="page-title">Analytics</h1>
+      <p id="page-subtitle">Live platform overview</p>
+    </div>
+
+    <div class="topbar-right">
+      <button id="btn-refresh" class="icon-btn" title="Refresh data" aria-label="Refresh data">⟳</button>
+    </div>
+  </header>
+
+    <!-- Main Viewport -->
+    <main class="main-viewport">
+
+      <!-- ==================================================================
+           TAB 1: ANALYTICS (Notebook Page 1: Active Upar, Total Niche)
+           ================================================================== -->
+      <section id="tab-analytics" class="tab-pane active">
+        <div class="ax-hero">
+          <div class="ax-hero-head ax-rise" style="--i:0">
+            <div class="ax-eyebrow">
+              <span class="ax-eyebrow-mark" aria-hidden="true"></span>
+              <span>ARENA X // TELEMETRY DECK</span>
+              <span class="ax-eyebrow-code">SYS.01</span>
+            </div>
+            <div class="ax-engine" id="ax-engine-live" role="status" aria-live="polite">
+              <span class="ax-engine-state" id="ax-engine-state">ENGINE LIVE</span>
+              <span class="ax-engine-pulse" aria-hidden="true"></span>
+              <span class="ax-engine-meta">7D WINDOW</span>
+            </div>
+          </div>
+
+          <div class="ax-kpis">
+            <article class="ax-kpi ax-kpi--lead ax-kpi--live ax-rise" style="--i:1">
+              <div class="ax-kpi-top">
+                <span class="ax-kpi-index">01</span>
+                <span class="ax-kpi-label">Active players</span>
+                <span class="ax-kpi-tag">LIVE</span>
+              </div>
+              <div class="ax-kpi-value"><span id="stat-active-users">0</span></div>
+              <div class="ax-kpi-rule"><span></span></div>
+              <div class="ax-kpi-foot" id="ax-active-context">AWAITING FEED</div>
+            </article>
+
+            <article class="ax-kpi ax-kpi--slots ax-rise" style="--i:2">
+              <div class="ax-kpi-top">
+                <span class="ax-kpi-index">02</span>
+                <span class="ax-kpi-label">Joined players</span>
+                <span class="ax-kpi-tag">SLOTS</span>
+              </div>
+              <div class="ax-kpi-value"><span id="stat-joined-players">0</span></div>
+              <div class="ax-kpi-rule"><span></span></div>
+              <div class="ax-kpi-foot" id="ax-joined-context">AWAITING FEED</div>
+            </article>
+
+            <article class="ax-kpi ax-kpi--float ax-rise" style="--i:3">
+              <div class="ax-kpi-top">
+                <span class="ax-kpi-index">03</span>
+                <span class="ax-kpi-label">Net float</span>
+                <span class="ax-kpi-tag">NET</span>
+              </div>
+              <div class="ax-kpi-value"><span class="ax-cur">&#8377;</span><span id="stat-platform-float">0</span></div>
+              <div class="ax-kpi-rule"><span></span></div>
+              <div class="ax-kpi-foot" id="ax-float-context">AWAITING FEED</div>
+            </article>
+
+            <article class="ax-kpi ax-kpi--in ax-rise" style="--i:4">
+              <div class="ax-kpi-top">
+                <span class="ax-kpi-index">04</span>
+                <span class="ax-kpi-label">Deposits</span>
+                <span class="ax-kpi-tag">IN</span>
+              </div>
+              <div class="ax-kpi-value"><span class="ax-cur">&#8377;</span><span id="stat-deposits-val">0</span></div>
+              <div class="ax-kpi-rule"><span></span></div>
+              <div class="ax-kpi-foot" id="stat-deposits-count">0 CLEARED ORDERS</div>
+            </article>
+
+            <article class="ax-kpi ax-kpi--out ax-rise" style="--i:5">
+              <div class="ax-kpi-top">
+                <span class="ax-kpi-index">05</span>
+                <span class="ax-kpi-label">Withdrawals</span>
+                <span class="ax-kpi-tag">OUT</span>
+              </div>
+              <div class="ax-kpi-value"><span class="ax-cur">&#8377;</span><span id="stat-withdrawals-val">0</span></div>
+              <div class="ax-kpi-rule"><span></span></div>
+              <div class="ax-kpi-foot" id="stat-withdrawals-count">0 PAID ORDERS</div>
+            </article>
+          </div>
+
+          <div class="ax-subrail ax-rise" style="--i:6">
+            <div class="ax-formats">
+              <div class="ax-formats-head">
+                <span class="ax-micro">Active formats</span>
+                <span class="ax-formats-count mono" id="ax-formats-count">00</span>
+              </div>
+              <div class="ax-formats-list" id="active-categories-list">
+                <span class="ax-chip ax-chip--idle">Awaiting feed</span>
+              </div>
+            </div>
+            <div class="ax-submetrics">
+              <div class="ax-submetric">
+                <span class="ax-micro">Active rooms</span>
+                <span class="ax-submetric-val mono" id="stat-active-rooms">0</span>
+              </div>
+              <div class="ax-submetric">
+                <span class="ax-micro">Total accounts</span>
+                <span class="ax-submetric-val mono" id="stat-total-users">0</span>
+              </div>
+              <div class="ax-submetric">
+                <span class="ax-micro">Rooms hosted</span>
+                <span class="ax-submetric-val mono" id="stat-total-rooms">0</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="ax-section-head ax-rise" style="--i:7">
+          <div>
+            <div class="ax-section-kicker">
+              <span class="ax-slash" aria-hidden="true"></span>
+              FLOW ANALYSIS // ROLLING 7 DAYS
+            </div>
+            <h2 class="ax-section-title">MARKET TELEMETRY</h2>
+          </div>
+          <div class="ax-sync mono">LAST SYNC <span id="ax-last-sync">--:--:--</span></div>
+        </div>
+
+        <div class="ax-charts" id="ax-charts-grid">
+          <figure class="ax-chart ax-rise" style="--i:8">
+            <figcaption class="ax-chart-head">
+              <div class="ax-chart-id">
+                <span class="ax-chart-index mono">01</span>
+                <div>
+                  <div class="ax-chart-title">CASHFLOW TRAJECTORY</div>
+                  <div class="ax-chart-sub">DEPOSITS IN / WITHDRAWALS OUT</div>
+                </div>
+              </div>
+              <div class="ax-legend">
+                <span class="ax-legend-item"><span class="ax-legend-key ax-key--mint" aria-hidden="true"></span>DEPOSITS</span>
+                <span class="ax-legend-item"><span class="ax-legend-key ax-key--crimson" aria-hidden="true"></span>WITHDRAWALS</span>
+              </div>
+            </figcaption>
+            <div class="ax-chart-stage" id="ax-chart-cashflow" tabindex="0" role="group" aria-label="Cashflow chart. Use left and right arrow keys to inspect daily deposits and withdrawals."></div>
+            <div class="ax-chart-foot mono">
+              <span>IN <b id="ax-cf-sum-in">&#8377;0</b></span>
+              <span>OUT <b id="ax-cf-sum-out">&#8377;0</b></span>
+              <span>NET <b id="ax-cf-net">&#8377;0</b></span>
+            </div>
+          </figure>
+
+          <figure class="ax-chart ax-rise" style="--i:9">
+            <figcaption class="ax-chart-head">
+              <div class="ax-chart-id">
+                <span class="ax-chart-index mono">02</span>
+                <div>
+                  <div class="ax-chart-title">ROOM VELOCITY</div>
+                  <div class="ax-chart-sub">CREATED VS COMPLETED / 7D</div>
+                </div>
+              </div>
+              <div class="ax-legend">
+                <span class="ax-legend-item"><span class="ax-legend-key ax-key--platinum" aria-hidden="true"></span>CREATED</span>
+                <span class="ax-legend-item"><span class="ax-legend-key ax-key--sky" aria-hidden="true"></span>COMPLETED</span>
+              </div>
+            </figcaption>
+            <div class="ax-chart-stage" id="ax-chart-rooms" tabindex="0" role="group" aria-label="Room velocity chart. Use left and right arrow keys to inspect rooms created and completed."></div>
+            <div class="ax-chart-foot mono">
+              <span>CREATED <b id="ax-rm-sum-created">0</b></span>
+              <span>COMPLETED <b id="ax-rm-sum-completed">0</b></span>
+              <span>RATE <b id="ax-rm-sum-rate">0%</b></span>
+            </div>
+          </figure>
+        </div>
+
+        <div class="ax-footline ax-rise" style="--i:10">
+          <span class="ax-footline-code">AX/TLM-07</span>
+          <span>SETTLED LEDGER ONLY // ROLLING SEVEN-DAY WINDOW</span>
+          <span class="ax-footline-code" id="ax-footline-stamp">--:--:--</span>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           TAB 2: OPERATIONS (Notebook Pages 2, 3, 4)
+           ================================================================== -->
+      <section id="tab-operations" class="tab-pane">
+        <div class="om-hero">
+          <div class="om-hero-head om-rise" style="--i:0">
+            <div class="om-eyebrow">
+              <span class="om-eyebrow-mark" aria-hidden="true"></span>
+              <span>ARENA X // OPERATIONS COMMAND DECK</span>
+              <span class="om-eyebrow-code">OPS.02</span>
+            </div>
+            <div class="om-hero-actions">
+              <span class="om-hero-hint mono">ROOMS // CREDENTIALS // RESULTS</span>
+              <button id="btn-open-build-tournament" type="button" class="om-btn om-btn--primary">
+                <span class="om-btn-plus" aria-hidden="true"></span>BUILD TOURNAMENT
+              </button>
+            </div>
+          </div>
+
+          <div class="om-strip om-rise" style="--i:1">
+            <div class="om-strip-cell">
+              <span class="om-micro">Active / upcoming</span>
+              <span class="om-strip-val mono" id="ops-count-active">--</span>
+            </div>
+            <div class="om-strip-cell">
+              <span class="om-micro">Result pending</span>
+              <span class="om-strip-val mono" id="ops-count-verifying">--</span>
+            </div>
+            <div class="om-strip-cell">
+              <span class="om-micro">Archive &amp; closed</span>
+              <span class="om-strip-val mono" id="ops-count-archive">--</span>
+            </div>
+            <div class="om-strip-sync mono">LAST SYNC <span id="ops-last-sync">--:--:--</span></div>
+          </div>
+        </div>
+
+        <!-- Section 1: Active & Upcoming Tournaments -->
+        <div class="om-section-head om-rise" style="--i:2">
+          <div>
+            <div class="om-section-kicker">
+              <span class="om-slash" aria-hidden="true"></span>
+              SECTOR 01 // LIVE &amp; SCHEDULED
+            </div>
+            <h2 class="om-section-title">ACTIVE &amp; UPCOMING ROOMS</h2>
+          </div>
+          <div class="om-section-meta mono" id="ops-active-meta">AWAITING FEED</div>
+        </div>
+        <div id="tournaments-active-grid" class="om-grid">
+          <div class="om-loading mono">LOADING ACTIVE ROOMS / LINKING ENGINE...</div>
+        </div>
+
+        <!-- Section 2: Pending Results & History -->
+        <div class="om-section-head om-rise" style="--i:3">
+          <div>
+            <div class="om-section-kicker">
+              <span class="om-slash" aria-hidden="true"></span>
+              SECTOR 02 // VERIFICATION &amp; ARCHIVE
+            </div>
+            <h2 class="om-section-title">PENDING RESULTS &amp; ARCHIVE</h2>
+          </div>
+          <div class="om-section-meta mono" id="ops-pending-meta">AWAITING FEED</div>
+        </div>
+        <div id="tournaments-pending-grid" class="om-grid">
+          <div class="om-loading mono">LOADING RESULTS / LINKING ENGINE...</div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           TAB 3: PAYMENTS (Dual Ledger)
+           ================================================================== -->
+      <section id="tab-payments" class="tab-pane">
+        <div class="pm-hero">
+          <div class="pm-hero-head pm-rise" style="--i:0">
+            <div class="pm-eyebrow">
+              <span class="pm-eyebrow-mark" aria-hidden="true"></span>
+              <span>ARENA X // PAYMENTS LEDGER</span>
+              <span class="pm-eyebrow-code">PAY.03</span>
+            </div>
+            <div class="pm-engine is-syncing" id="pm-engine-live" role="status" aria-live="polite">
+              <span class="pm-engine-state" id="pm-engine-state">SYNCING LEDGER</span>
+              <span class="pm-engine-pulse" aria-hidden="true"></span>
+              <span class="pm-engine-meta">DUAL LEDGER</span>
+            </div>
+          </div>
+
+          <div class="pm-summary">
+            <article class="pm-sum pm-sum--in pm-rise" style="--i:1">
+              <div class="pm-sum-top">
+                <span class="pm-sum-index mono">01</span>
+                <span class="pm-sum-label">Pending deposits</span>
+                <span class="pm-sum-tag mono">IN</span>
+              </div>
+              <div class="pm-sum-value mono"><span id="pm-dep-pending-count">--</span></div>
+              <div class="pm-sum-rule"><span></span></div>
+              <div class="pm-sum-foot mono" id="pm-dep-pending-foot">AWAITING FEED</div>
+            </article>
+
+            <article class="pm-sum pm-sum--settled pm-rise" style="--i:2">
+              <div class="pm-sum-top">
+                <span class="pm-sum-index mono">02</span>
+                <span class="pm-sum-label">Settled deposits</span>
+                <span class="pm-sum-tag mono">IN</span>
+              </div>
+              <div class="pm-sum-value mono"><span id="pm-dep-settled-total">--</span></div>
+              <div class="pm-sum-rule"><span></span></div>
+              <div class="pm-sum-foot mono" id="pm-dep-settled-foot">AWAITING FEED</div>
+            </article>
+
+            <article class="pm-sum pm-sum--out pm-rise" style="--i:3">
+              <div class="pm-sum-top">
+                <span class="pm-sum-index mono">03</span>
+                <span class="pm-sum-label">Pending withdrawals</span>
+                <span class="pm-sum-tag mono">OUT</span>
+              </div>
+              <div class="pm-sum-value mono"><span id="pm-wd-pending-count">--</span></div>
+              <div class="pm-sum-rule"><span></span></div>
+              <div class="pm-sum-foot mono" id="pm-wd-pending-foot">AWAITING FEED</div>
+            </article>
+
+            <article class="pm-sum pm-sum--paid pm-rise" style="--i:4">
+              <div class="pm-sum-top">
+                <span class="pm-sum-index mono">04</span>
+                <span class="pm-sum-label">Paid withdrawals</span>
+                <span class="pm-sum-tag mono">OUT</span>
+              </div>
+              <div class="pm-sum-value mono"><span id="pm-wd-paid-total">--</span></div>
+              <div class="pm-sum-rule"><span></span></div>
+              <div class="pm-sum-foot mono" id="pm-wd-paid-foot">AWAITING FEED</div>
+            </article>
+          </div>
+        </div>
+
+        <!-- Deposits Ledger -->
+        <div class="pm-section-head pm-rise" style="--i:5">
+          <div>
+            <div class="pm-section-kicker">
+              <span class="pm-slash" aria-hidden="true"></span>
+              LEDGER 01 // INBOUND
+            </div>
+            <h2 class="pm-section-title">DEPOSITS</h2>
+          </div>
+          <div class="pm-section-side">
+            <span class="pm-section-note">APPROVE TO CREDIT PLAYER WALLETS</span>
+            <span class="pm-section-meta mono" id="pm-dep-meta">AWAITING FEED</span>
+          </div>
+        </div>
+        <div class="pm-ledger pm-ledger--in pm-rise" style="--i:6">
+          <div class="pm-table-scroll">
+            <table class="data-table pm-table">
+              <thead>
+                <tr>
+                  <th>Order ID</th>
+                  <th>Player UID</th>
+                  <th>Amount</th>
+                  <th>Method</th>
+                  <th>UTR Ref</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="deposits-table-body">
+                <tr><td colspan="7" class="pm-empty-cell mono">LOADING DEPOSITS / AWAITING LEDGER FEED</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Withdrawals Ledger -->
+        <div class="pm-section-head pm-rise" style="--i:7">
+          <div>
+            <div class="pm-section-kicker">
+              <span class="pm-slash" aria-hidden="true"></span>
+              LEDGER 02 // OUTBOUND
+            </div>
+            <h2 class="pm-section-title">WITHDRAWALS</h2>
+          </div>
+          <div class="pm-section-side">
+            <span class="pm-section-note">REJECT REFUNDS TO PLAYER WALLET</span>
+            <span class="pm-section-meta mono" id="pm-wd-meta">AWAITING FEED</span>
+          </div>
+        </div>
+        <div class="pm-ledger pm-ledger--out pm-rise" style="--i:8">
+          <div class="pm-table-scroll">
+            <table class="data-table pm-table">
+              <thead>
+                <tr>
+                  <th>Withdrawal ID</th>
+                  <th>Player UID</th>
+                  <th>Amount</th>
+                  <th>Method</th>
+                  <th>Destination</th>
+                  <th>Status</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="withdrawals-table-body">
+                <tr><td colspan="7" class="pm-empty-cell mono">LOADING WITHDRAWALS / AWAITING LEDGER FEED</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="pm-footline pm-rise" style="--i:9">
+          <span class="pm-footline-code">AX/PAY-03</span>
+          <span>CONFIRMATION REQUIRED FOR EVERY SETTLEMENT // DUPLICATE UTRS FLAGGED</span>
+          <span class="pm-footline-code" id="pm-last-sync">--:--:--</span>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           TAB 4: USERS (Player Directory & Ban Engine)
+           ================================================================== -->
+      <section id="tab-users" class="tab-pane">
+        <div class="ud-hero">
+          <div class="ud-hero-head ud-rise" style="--i:0">
+            <div class="ud-eyebrow">
+              <span class="ud-eyebrow-mark" aria-hidden="true"></span>
+              <span>ARENA X // PLAYER DIRECTORY</span>
+              <span class="ud-eyebrow-code">USR.04</span>
+            </div>
+            <div class="ud-engine is-syncing" id="ud-engine-live" role="status" aria-live="polite">
+              <span class="ud-engine-state" id="ud-engine-state">SYNCING DIRECTORY</span>
+              <span class="ud-engine-pulse" aria-hidden="true"></span>
+              <span class="ud-engine-meta">AUTH + WALLET</span>
+            </div>
+          </div>
+
+          <div class="ud-summary">
+            <article class="ud-sum ud-sum--accounts ud-rise" style="--i:1">
+              <div class="ud-sum-top">
+                <span class="ud-sum-index mono">01</span>
+                <span class="ud-sum-label">Registered accounts</span>
+                <span class="ud-sum-tag mono">ALL</span>
+              </div>
+              <div class="ud-sum-value mono"><span id="ud-sum-accounts">--</span></div>
+              <div class="ud-sum-rule"><span></span></div>
+              <div class="ud-sum-foot mono" id="ud-sum-accounts-foot">AWAITING FEED</div>
+            </article>
+
+            <article class="ud-sum ud-sum--banned ud-rise" style="--i:2">
+              <div class="ud-sum-top">
+                <span class="ud-sum-index mono">02</span>
+                <span class="ud-sum-label">Banned accounts</span>
+                <span class="ud-sum-tag mono">BAN</span>
+              </div>
+              <div class="ud-sum-value mono"><span id="ud-sum-banned">--</span></div>
+              <div class="ud-sum-rule"><span></span></div>
+              <div class="ud-sum-foot mono" id="ud-sum-banned-foot">AWAITING FEED</div>
+            </article>
+
+            <article class="ud-sum ud-sum--verified ud-rise" style="--i:3">
+              <div class="ud-sum-top">
+                <span class="ud-sum-index mono">03</span>
+                <span class="ud-sum-label">Verified accounts</span>
+                <span class="ud-sum-tag mono">VFY</span>
+              </div>
+              <div class="ud-sum-value mono"><span id="ud-sum-verified">--</span></div>
+              <div class="ud-sum-rule"><span></span></div>
+              <div class="ud-sum-foot mono" id="ud-sum-verified-foot">AWAITING FEED</div>
+            </article>
+
+            <article class="ud-sum ud-sum--float ud-rise" style="--i:4">
+              <div class="ud-sum-top">
+                <span class="ud-sum-index mono">04</span>
+                <span class="ud-sum-label">Total wallet float</span>
+                <span class="ud-sum-tag mono">INR</span>
+              </div>
+              <div class="ud-sum-value mono"><span id="ud-sum-float">--</span></div>
+              <div class="ud-sum-rule"><span></span></div>
+              <div class="ud-sum-foot mono" id="ud-sum-float-foot">AWAITING FEED</div>
+            </article>
+          </div>
+        </div>
+
+        <div class="ud-section-head ud-rise" style="--i:5">
+          <div>
+            <div class="ud-section-kicker">
+              <span class="ud-slash" aria-hidden="true"></span>
+              REGISTRY 01 // PLAYER ACCOUNTS
+            </div>
+            <h2 class="ud-section-title">PLAYER DIRECTORY</h2>
+          </div>
+          <div class="ud-section-side">
+            <span class="ud-section-note">ADJUST WALLETS // ENFORCE BANS // RESET CREDENTIALS</span>
+            <span class="ud-section-meta mono" id="ud-list-meta">AWAITING FEED</span>
+          </div>
+        </div>
+
+        <div class="ud-toolbar ud-rise" style="--i:6">
+          <div class="ud-search">
+            <label class="ud-search-label mono" for="users-search-input">QUERY</label>
+            <input type="text" id="users-search-input" class="ud-search-input mono" placeholder="Search by IGN, email, FF UID, Arena UID or UID..." autocomplete="off" spellcheck="false" />
+            <span class="ud-search-count mono" id="ud-search-count" aria-live="polite">-- / --</span>
+          </div>
+        </div>
+
+        <div class="ud-directory ud-rise" style="--i:7">
+          <div class="ud-table-scroll">
+            <table class="data-table ud-table">
+              <thead>
+                <tr>
+                  <th>Player / Email</th>
+                  <th>In-Game Name</th>
+                  <th>FF UID</th>
+                  <th>Wallet Balance</th>
+                  <th>Status</th>
+                  <th>Combat Stats</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="users-table-body">
+                <tr class="row-empty"><td colspan="7" class="ud-empty-cell ud-loading-cell">LOADING PLAYERS / AWAITING DIRECTORY FEED</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="ud-footline ud-rise" style="--i:8">
+          <span class="ud-footline-code">AX/USR-04</span>
+          <span>PLAYER ACCOUNTS &amp; WALLET LEDGER // ADMIN CONSOLE</span>
+          <span class="ud-footline-code" id="ud-last-sync">--:--:--</span>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           TAB 5: SETTINGS (Maintenance, UPI, Broadcast, Banners & Promos)
+           ================================================================== -->
+      <section id="tab-settings" class="tab-pane">
+        <div class="st-hero">
+          <div class="st-hero-head st-rise" style="--i:0">
+            <div class="st-eyebrow">
+              <span class="st-eyebrow-mark" aria-hidden="true"></span>
+              <span>ARENA X // PLATFORM CONFIGURATION</span>
+              <span class="st-eyebrow-code">CFG.05</span>
+            </div>
+            <div class="st-engine is-syncing" id="st-engine-live" role="status" aria-live="polite">
+              <span class="st-engine-state" id="st-engine-state">SYNCING CONFIG</span>
+              <span class="st-engine-pulse" aria-hidden="true"></span>
+              <span class="st-engine-meta">CONTROL PLANE</span>
+            </div>
+          </div>
+
+          <div class="st-summary">
+            <article class="st-sum st-sum--maint st-rise" id="st-sum-maint-card" style="--i:1">
+              <div class="st-sum-top">
+                <span class="st-sum-index mono">01</span>
+                <span class="st-sum-label">Maintenance mode</span>
+                <span class="st-sum-tag mono">SYS</span>
+              </div>
+              <div class="st-sum-value mono"><span id="st-sum-maint">--</span></div>
+              <div class="st-sum-rule"><span></span></div>
+              <div class="st-sum-foot mono" id="st-sum-maint-foot">AWAITING FEED</div>
+            </article>
+
+            <article class="st-sum st-sum--banners st-rise" style="--i:2">
+              <div class="st-sum-top">
+                <span class="st-sum-index mono">02</span>
+                <span class="st-sum-label">Home banners</span>
+                <span class="st-sum-tag mono">UI</span>
+              </div>
+              <div class="st-sum-value mono"><span id="st-sum-banners">--</span></div>
+              <div class="st-sum-rule"><span></span></div>
+              <div class="st-sum-foot mono" id="st-sum-banners-foot">AWAITING FEED</div>
+            </article>
+
+            <article class="st-sum st-sum--promos st-rise" style="--i:3">
+              <div class="st-sum-top">
+                <span class="st-sum-index mono">03</span>
+                <span class="st-sum-label">Promo codes</span>
+                <span class="st-sum-tag mono">BNS</span>
+              </div>
+              <div class="st-sum-value mono"><span id="st-sum-promos">--</span></div>
+              <div class="st-sum-rule"><span></span></div>
+              <div class="st-sum-foot mono" id="st-sum-promos-foot">AWAITING FEED</div>
+            </article>
+
+            <article class="st-sum st-sum--notifs st-rise" style="--i:4">
+              <div class="st-sum-top">
+                <span class="st-sum-index mono">04</span>
+                <span class="st-sum-label">Broadcasts logged</span>
+                <span class="st-sum-tag mono">MSG</span>
+              </div>
+              <div class="st-sum-value mono"><span id="st-sum-notifs">--</span></div>
+              <div class="st-sum-rule"><span></span></div>
+              <div class="st-sum-foot mono" id="st-sum-notifs-foot">AWAITING FEED</div>
+            </article>
+          </div>
+        </div>
+
+        <!-- Module 01: Emergency Maintenance -->
+        <div class="st-section-head st-rise" style="--i:5">
+          <div>
+            <div class="st-section-kicker">
+              <span class="st-slash" aria-hidden="true"></span>
+              MODULE 01 // EMERGENCY CONTROLS
+            </div>
+            <h2 class="st-section-title">MAINTENANCE KILL SWITCH</h2>
+          </div>
+          <div class="st-section-meta mono" id="st-maint-meta">AWAITING FEED</div>
+        </div>
+        <div class="st-module st-module--maint st-rise" style="--i:6">
+          <label class="st-switch" for="switch-maintenance">
+            <span class="st-switch-copy">
+              <span class="st-switch-title">Active maintenance mode</span>
+              <span class="st-switch-hint">When armed, the app blocks logins, match joining and wallet writes for every player until disarmed.</span>
+            </span>
+            <span class="st-switch-ctl">
+              <input type="checkbox" id="switch-maintenance" class="st-switch-input" />
+              <span class="st-switch-track" aria-hidden="true"><span class="st-switch-knob"></span></span>
+              <span class="st-switch-state mono" id="st-maint-state">PENDING</span>
+            </span>
+          </label>
+        </div>
+
+        <!-- Module 02: Merchant UPI & Engine Link -->
+        <div class="st-section-head st-rise" style="--i:7">
+          <div>
+            <div class="st-section-kicker">
+              <span class="st-slash" aria-hidden="true"></span>
+              MODULE 02 // PAYMENT RAILS
+            </div>
+            <h2 class="st-section-title">MERCHANT UPI &amp; ENGINE LINK</h2>
+          </div>
+          <div class="st-section-meta mono" id="st-upi-meta">AWAITING FEED</div>
+        </div>
+        <div class="st-module st-rise" style="--i:8">
+          <form id="form-upi-config" class="st-form">
+            <div class="st-form-grid st-form-grid--3">
+              <div class="st-field">
+                <label class="st-label mono" for="setting-upi-id">Receiver UPI ID</label>
+                <input type="text" id="setting-upi-id" class="st-input mono" placeholder="merchant@upi" autocomplete="off" spellcheck="false" />
+              </div>
+              <div class="st-field">
+                <label class="st-label mono" for="setting-payee-name">Payee name</label>
+                <input type="text" id="setting-payee-name" class="st-input" placeholder="ArenaX Official Esports" autocomplete="off" />
+              </div>
+              <div class="st-field">
+                <label class="st-label mono" for="setting-engine-url">Engine URL</label>
+                <input type="text" id="setting-engine-url" class="st-input mono" placeholder="https://api.arenax.in" autocomplete="off" spellcheck="false" />
+              </div>
+            </div>
+            <div class="st-form-foot">
+              <span class="st-form-hint mono">WALLET WRITES ARE DENIED IN THE APP // THE ENGINE URL IS WHAT MAKES DEPOSITS AND WITHDRAWALS WORK</span>
+              <button type="submit" class="st-btn st-btn--primary">SAVE UPI SETTINGS</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Module 03: Broadcast Composer -->
+        <div class="st-section-head st-rise" style="--i:9">
+          <div>
+            <div class="st-section-kicker">
+              <span class="st-slash" aria-hidden="true"></span>
+              MODULE 03 // PLAYER MESSAGING
+            </div>
+            <h2 class="st-section-title">BROADCAST COMPOSER</h2>
+          </div>
+          <div class="st-section-meta mono" id="st-notif-meta">AWAITING FEED</div>
+        </div>
+        <div class="st-module st-rise" style="--i:10">
+          <form id="form-broadcast-notif" class="st-form">
+            <div class="st-template-row">
+              <span class="st-label mono">Quick templates</span>
+              <div class="st-chips">
+                <button type="button" class="st-chip" data-action="apply-template" data-template="creds">Room ID &amp; Pass</button>
+                <button type="button" class="st-chip" data-action="apply-template" data-template="mega">Mega Match</button>
+                <button type="button" class="st-chip" data-action="apply-template" data-template="maint">Maintenance</button>
+                <button type="button" class="st-chip" data-action="apply-template" data-template="cashback">100% Cashback</button>
+                <button type="button" class="st-chip" data-action="apply-template" data-template="anticheat">Anti-Cheat</button>
+                <button type="button" class="st-chip" data-action="apply-template" data-template="payout">Payouts Done</button>
+              </div>
+            </div>
+            <div class="st-form-grid st-form-grid--2">
+              <div class="st-field">
+                <label class="st-label mono" for="notif-title">Notification title</label>
+                <input type="text" id="notif-title" class="st-input" placeholder="e.g. Grand Finals Tonight" autocomplete="off" />
+              </div>
+              <div class="st-field">
+                <label class="st-label mono" for="notif-target">Audience</label>
+                <input type="text" id="notif-target" class="st-input mono" placeholder="ALL or tournament ID" autocomplete="off" spellcheck="false" />
+              </div>
+            </div>
+            <div class="st-field">
+              <label class="st-label mono" for="notif-body">Message</label>
+              <textarea id="notif-body" class="st-textarea" rows="3" placeholder="Message content..." required></textarea>
+            </div>
+            <div class="st-form-foot">
+              <span class="st-form-hint mono">BROADCASTS ARE WRITTEN TO NOTIFICATIONS &amp; BROADCASTS COLLECTIONS</span>
+              <button type="submit" class="st-btn st-btn--primary">BROADCAST PUSH ALERT</button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Module 04: Home Banners Manager -->
+        <div class="st-section-head st-rise" style="--i:11">
+          <div>
+            <div class="st-section-kicker">
+              <span class="st-slash" aria-hidden="true"></span>
+              MODULE 04 // HOME SURFACE
+            </div>
+            <h2 class="st-section-title">PROMO BANNERS</h2>
+          </div>
+          <div class="st-section-meta mono" id="st-banners-meta">AWAITING FEED</div>
+        </div>
+        <div class="st-module st-rise" style="--i:12">
+          <div class="st-split">
+            <form id="form-add-banner" class="st-form">
+              <div class="st-subhead mono">NEW BANNER</div>
+              <div class="st-field">
+                <label class="st-label mono" for="banner-title">Banner title</label>
+                <input type="text" id="banner-title" class="st-input" placeholder="Banner Title" required autocomplete="off" />
+              </div>
+              <div class="st-field">
+                <label class="st-label mono" for="banner-url">Image URL</label>
+                <input type="text" id="banner-url" class="st-input mono" placeholder="Image URL (WebP/PNG)" required autocomplete="off" spellcheck="false" />
+              </div>
+              <div class="st-form-foot">
+                <span class="st-form-hint mono">SHOWN ON THE ANDROID HOME SCREEN</span>
+                <button type="submit" class="st-btn">+ ADD BANNER</button>
+              </div>
+            </form>
+            <div class="st-list-pane">
+              <div class="st-subhead mono">REGISTERED BANNERS</div>
+              <div id="banners-list-container" class="st-list">
+                <div class="st-empty mono">LOADING BANNERS / AWAITING FEED</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Module 05: Promo Code Generator -->
+        <div class="st-section-head st-rise" style="--i:13">
+          <div>
+            <div class="st-section-kicker">
+              <span class="st-slash" aria-hidden="true"></span>
+              MODULE 05 // BONUS ENGINE
+            </div>
+            <h2 class="st-section-title">PROMO CODES</h2>
+          </div>
+          <div class="st-section-meta mono" id="st-promos-meta">AWAITING FEED</div>
+        </div>
+        <div class="st-module st-rise" style="--i:14">
+          <div class="st-split">
+            <form id="form-create-promo" class="st-form">
+              <div class="st-subhead mono">ISSUE NEW CODE</div>
+              <div class="st-field">
+                <label class="st-label mono" for="promo-code">Promo code</label>
+                <input type="text" id="promo-code" class="st-input mono" placeholder="CODE (e.g. ARENA50)" required autocomplete="off" spellcheck="false" />
+              </div>
+              <div class="st-form-grid st-form-grid--2">
+                <div class="st-field">
+                  <label class="st-label mono" for="promo-bonus">Bonus (₹)</label>
+                  <input type="number" id="promo-bonus" class="st-input mono" placeholder="Bonus ₹" value="50" required />
+                </div>
+                <div class="st-field">
+                  <label class="st-label mono" for="promo-max-uses">Max uses</label>
+                  <input type="number" id="promo-max-uses" class="st-input mono" placeholder="Max Uses" value="100" />
+                </div>
+              </div>
+              <div class="st-form-foot">
+                <span class="st-form-hint mono">CODES ARE UPPERCASED AND IMMEDIATELY ACTIVE</span>
+                <button type="submit" class="st-btn">+ ACTIVATE CODE</button>
+              </div>
+            </form>
+            <div class="st-list-pane">
+              <div class="st-subhead mono">ISSUED CODES</div>
+              <div id="promos-list-container" class="st-list">
+                <div class="st-empty mono">LOADING PROMO CODES / AWAITING FEED</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="st-footline st-rise" style="--i:15">
+          <span class="st-footline-code">AX/CFG-05</span>
+          <span>CONTROL PLANE // CONFIG / BANNERS / PROMOS / BROADCASTS</span>
+          <span class="st-footline-code" id="st-last-sync">--:--:--</span>
+        </div>
+      </section>
+
+    </main>
+
+  </div>
+
+  <!-- ======================================================================
+       MODAL 1: BUILD TOURNAMENT (Notebook Page 3)
+       ====================================================================== -->
+  <div id="modal-build-tournament" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-window om-modal om-modal--lg">
+      <div class="modal-header">
+        <div class="om-modal-head">
+          <div class="om-modal-kicker mono">OPERATIONS // ROOM FACTORY</div>
+          <div class="modal-title">BUILD NEW TOURNAMENT</div>
+        </div>
+        <button type="button" class="modal-close-btn" aria-label="Close">✕</button>
+      </div>
+      <form id="form-create-tournament">
+        <div class="modal-body">
+          <div class="om-form-section">
+            <div class="om-form-section-label mono">01 // IDENTITY</div>
+            <div class="form-group">
+              <label class="form-label" for="create-title">Tournament Title</label>
+              <input type="text" id="create-title" class="input-field" placeholder="e.g. Free Fire MAX Pro Cup #12" required />
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="create-mode">Game Mode (Selectable Only)</label>
+                <select id="create-mode" class="select-field">
+                  <option value="BATTLE_ROYALE">Battle Royale (BR)</option>
+                  <option value="CLASH_SQUAD">Clash Squad (CS)</option>
+                  <option value="SOLO_VS_SOLO">Solo vs Solo (1v1)</option>
+                </select>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="create-format">Format (Mode-Enforced)</label>
+                <select id="create-format" class="select-field">
+                  <!-- Dynamically populated to prevent invalid combos -->
+                </select>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="create-map-select">Map</label>
+                <select id="create-map-select" class="select-field">
+                  <option value="Bermuda">Bermuda</option>
+                  <option value="Purgatory">Purgatory</option>
+                  <option value="Kalahari">Kalahari</option>
+                  <option value="CUSTOM">+ Enter Custom Map</option>
+                </select>
+                <input type="text" id="create-map-custom" class="input-field mt-1" placeholder="Custom map name..." style="display:none;" />
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="create-slots">Total Slots</label>
+                <input type="number" id="create-slots" class="input-field mono" value="48" min="2" max="100" required />
+              </div>
+            </div>
+          </div>
+
+          <div class="om-form-section">
+            <div class="om-form-section-label mono">02 // ECONOMICS</div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="create-entry-fee">Entry Fee (₹)</label>
+                <input type="text" id="create-entry-fee" class="input-field mono" value="₹20" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="create-per-kill">Per Kill Bounty (₹)</label>
+                <input type="text" id="create-per-kill" class="input-field mono" value="₹10" required />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="create-prize-pool">Total Prize Pool (₹)</label>
+                <input type="text" id="create-prize-pool" class="input-field mono" value="₹200" required />
+              </div>
+            </div>
+          </div>
+
+          <!-- Selectable 24-Hour Schedule Picker (Scrollable Day + 24h Time) -->
+          <div class="om-form-section">
+            <div class="om-form-section-label mono">03 // SCHEDULE WINDOW</div>
+            <div class="schedule-picker-card">
+              <div class="schedule-picker-header">
+                <label class="form-label">Match Schedule</label>
+                <div id="schedule-valid-badge" class="om-badge om-badge--muted">CHECKING...</div>
+              </div>
+
+              <!-- Scrollable Day Selector: Current Month Only, Today + Next 5 Days -->
+              <div class="schedule-section-label">Select Day (Current Month • Next 5 Days)</div>
+              <div class="schedule-days-scroll" id="schedule-days-list">
+                <!-- Dynamically populated chips: Today, Tomorrow, + up to 5 days -->
+              </div>
+
+              <!-- 24-Hour Time Selector -->
+              <div class="schedule-time-layout">
+                <div class="schedule-time-pickers">
+                  <div class="schedule-time-col">
+                    <span class="schedule-sublabel">24h Hour (00 - 23)</span>
+                    <select id="schedule-hour" class="select-field mono schedule-dropdown">
+                      <!-- Populated 00 to 23 -->
+                    </select>
+                  </div>
+                  <div class="schedule-time-colon">:</div>
+                  <div class="schedule-time-col">
+                    <span class="schedule-sublabel">Minute (00 - 55)</span>
+                    <select id="schedule-minute" class="select-field mono schedule-dropdown">
+                      <!-- Populated 00 to 55 -->
+                    </select>
+                  </div>
+                </div>
+
+                <!-- Live 24H Preview & Countdown -->
+                <div class="schedule-summary-box">
+                  <div class="om-micro">24-Hour Time</div>
+                  <div class="schedule-summary-time mono" id="schedule-summary-display">--:--</div>
+                  <div class="schedule-summary-date" id="schedule-summary-subtext">Calculating...</div>
+                </div>
+              </div>
+
+              <!-- Hidden inputs holding computed timestamp & formatted string -->
+              <input type="hidden" id="create-schedule-timestamp" />
+              <input type="hidden" id="create-schedule-timestr" />
+            </div>
+          </div>
+
+          <!-- Room Credentials: Optional at build time -->
+          <div class="om-form-section">
+            <div class="om-form-section-label mono">04 // ROOM CREDENTIALS (OPTIONAL AT BUILD)</div>
+            <div class="form-row">
+              <div class="form-group">
+                <label class="form-label" for="create-room-id">Room ID (Optional)</label>
+                <input type="text" id="create-room-id" class="input-field mono" placeholder="Optional (e.g. 892341)" />
+              </div>
+              <div class="form-group">
+                <label class="form-label" for="create-room-password">Room Password (Optional)</label>
+                <input type="text" id="create-room-password" class="input-field mono" placeholder="Optional (e.g. 1234)" />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary modal-close-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Confirm &amp; Publish Tournament</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 2: SET / EDIT CREDENTIALS
+       ====================================================================== -->
+  <div id="modal-credentials" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-window om-modal om-modal--sm">
+      <div class="modal-header">
+        <div class="om-modal-head">
+          <div class="om-modal-kicker mono">OPERATIONS // SECRET STORE</div>
+          <div class="modal-title">ROOM ID &amp; PASSWORD CREDENTIALS</div>
+        </div>
+        <button type="button" class="modal-close-btn" aria-label="Close">✕</button>
+      </div>
+      <form id="form-credentials">
+        <input type="hidden" id="creds-tour-id" />
+        <div class="modal-body">
+          <div class="om-modal-note mono">
+            CREDENTIALS STAY SECURELY STORED IN THE ENGINE AND AUTO-REVEAL TO JOINED PLAYERS EXACTLY 15 MINUTES BEFORE MATCH START.
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="creds-room-id">Free Fire MAX Room ID</label>
+            <input type="text" id="creds-room-id" class="input-field mono" placeholder="Enter Room ID" required />
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="creds-room-pass">Room Password</label>
+            <input type="text" id="creds-room-pass" class="input-field mono" placeholder="Enter Room Password" required />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary modal-close-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Credentials</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 3: SUSPEND ROOM (Reason + Refund Checkbox)
+       ====================================================================== -->
+  <div id="modal-suspend" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-window om-modal om-modal--sm">
+      <div class="modal-header">
+        <div class="om-modal-head">
+          <div class="om-modal-kicker mono">OPERATIONS // ROOM KILL SWITCH</div>
+          <div class="modal-title">SUSPEND TOURNAMENT ROOM</div>
+        </div>
+        <button type="button" class="modal-close-btn" aria-label="Close">✕</button>
+      </div>
+      <form id="form-suspend">
+        <input type="hidden" id="suspend-tour-id" />
+        <div class="modal-body">
+          <div class="form-group">
+            <label class="form-label" for="suspend-reason">Suspend Reason (Mandatory for Player Alert)</label>
+            <textarea id="suspend-reason" class="textarea-field" rows="3" placeholder="Explain why the room is suspended..." required></textarea>
+          </div>
+
+          <label class="checkbox-label om-refund-row">
+            <input type="checkbox" id="suspend-refund-checkbox" checked />
+            <div class="om-refund-copy">
+              <div class="om-refund-title">REFUND JOINED PLAYERS</div>
+              <div class="om-refund-hint mono">Automatically credit exact entry fee back to joined users' usable balance</div>
+            </div>
+          </label>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary modal-close-btn">Abort</button>
+          <button type="submit" class="btn btn-danger">Confirm Suspension</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 4: FULLSCREEN SET RESULTS (Notebook Page 4)
+       ====================================================================== -->
+  <div id="modal-set-results" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-window modal-fullscreen om-modal om-modal--results">
+      <div class="modal-header">
+        <div class="om-modal-head">
+          <div class="om-modal-kicker mono">OPERATIONS // RESULTS VERIFICATION</div>
+          <div id="results-modal-title" class="modal-title">SET &amp; DISTRIBUTE RESULTS</div>
+        </div>
+        <button type="button" class="modal-close-btn" aria-label="Close">✕</button>
+      </div>
+
+      <div class="modal-body">
+        <div class="om-results-bar">
+          <div class="om-results-hint mono">
+            DRAG PLAYER ROWS TO REARRANGE PLACEMENT RANKS (TOP 1, TOP 2...). ENTER VERIFIED KILLS ON THE RIGHT.
+          </div>
+          <button type="button" id="btn-calculate-results" class="btn btn-secondary om-calc-btn">
+            <span class="om-step-code mono">01</span>CALCULATE PAYOUTS
+          </button>
+        </div>
+
+        <!-- Draggable Player Results List -->
+        <div id="results-players-list" class="player-results-list"></div>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary modal-close-btn">Cancel</button>
+        <button type="button" id="btn-publish-results" class="btn btn-success om-publish-btn">
+          <span class="om-step-code mono">02</span>PUBLISH RESULTS &amp; CREDIT PLAYER WALLETS
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL 5: MANUAL BALANCE ADJUSTMENT
+       ====================================================================== -->
+  <div id="modal-adjust-balance" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-window ud-modal ud-modal--sm">
+      <div class="modal-header">
+        <div class="ud-modal-head">
+          <div class="ud-modal-kicker mono">USERS // WALLET LEDGER OVERRIDE</div>
+          <div id="adjust-user-title" class="modal-title">ADJUST WALLET BALANCE</div>
+        </div>
+        <button type="button" class="modal-close-btn" aria-label="Close">✕</button>
+      </div>
+      <form id="form-adjust-balance">
+        <div class="modal-body">
+          <div class="ud-form-row">
+            <div class="ud-field">
+              <label class="form-label" for="adjust-action">Action</label>
+              <select id="adjust-action" class="ud-select">
+                <option value="credit">Credit (+)</option>
+                <option value="debit">Debit (-)</option>
+              </select>
+            </div>
+            <div class="ud-field">
+              <label class="form-label" for="adjust-type">Wallet Type</label>
+              <select id="adjust-type" class="ud-select">
+                <option value="usable">Usable Real Cash</option>
+                <option value="bonus">Bonus Cash</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="ud-field">
+            <label class="form-label" for="adjust-amount">Amount (₹)</label>
+            <input type="number" id="adjust-amount" class="ud-input mono" min="1" step="0.5" value="50" required />
+          </div>
+
+          <div class="ud-field">
+            <label class="form-label" for="adjust-reason">Audit Reason</label>
+            <input type="text" id="adjust-reason" class="ud-input" placeholder="Reason for adjustment" required />
+          </div>
+
+          <div class="ud-modal-note mono">CREDIT OR DEBIT IS COMMITTED WITH A LEDGER TRANSACTION ENTRY AND AN AUDIT LOG RECORD.</div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary modal-close-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Apply Adjustment</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL: TIMED BAN ENFORCEMENT
+       ====================================================================== -->
+  <div id="modal-timed-ban" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-window ud-modal ud-modal--sm">
+      <div class="modal-header">
+        <div class="ud-modal-head">
+          <div class="ud-modal-kicker mono">USERS // ENFORCEMENT ENGINE</div>
+          <div id="ban-user-title" class="modal-title">ENFORCE ACCOUNT BAN</div>
+        </div>
+        <button type="button" class="modal-close-btn" aria-label="Close">✕</button>
+      </div>
+      <form id="form-timed-ban">
+        <div class="modal-body">
+          <div class="ud-field">
+            <label class="form-label" for="ban-duration">Ban Duration</label>
+            <select id="ban-duration" class="ud-select">
+              <option value="1">1 Day (24 Hours)</option>
+              <option value="3">3 Days</option>
+              <option value="7">7 Days (1 Week)</option>
+              <option value="30">30 Days (1 Month)</option>
+              <option value="365">1 Year (365 Days)</option>
+              <option value="0">Permanent Ban</option>
+            </select>
+          </div>
+
+          <div class="ud-field">
+            <label class="form-label" for="ban-reason-preset">Reason Preset / Violation</label>
+            <select id="ban-reason-preset" class="ud-select" data-action="sync-ban-reason">
+              <option value="Use of unauthorized aimbot, headshot scripts, or config files">Aimbot / Headshot Script Usage</option>
+              <option value="Teaming up / Match fixing with enemy squads">Teaming Up / Match Fixing</option>
+              <option value="Abusive behavior, toxicity, or fake screenshot submissions">Abuse / Fake Screenshots</option>
+              <option value="Payment dispute / Fraudulent deposit transaction">Payment Dispute / Fraud</option>
+              <option value="Violation of Arena X Terms of Service">General Violation</option>
+            </select>
+          </div>
+
+          <div class="ud-field">
+            <label class="form-label" for="ban-reason">Reason / Violation Text</label>
+            <input type="text" id="ban-reason" class="ud-input" value="Use of unauthorized aimbot, headshot scripts, or config files" required />
+          </div>
+
+          <div class="ud-modal-note mono">TIMED BANS SHOW A LIVE COUNTDOWN ON THE PLAYER DEVICE // PERMANENT BANS SET DURATION TO ZERO.</div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary modal-close-btn">Cancel</button>
+          <button type="submit" class="btn btn-danger">Enforce Ban &amp; Countdown</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL: USER CREDENTIALS OVERRIDE
+       ====================================================================== -->
+  <div id="modal-user-credentials" class="modal-overlay" role="dialog" aria-modal="true">
+    <div class="modal-window ud-modal ud-modal--sm">
+      <div class="modal-header">
+        <div class="ud-modal-head">
+          <div class="ud-modal-kicker mono">USERS // IDENTITY STORE</div>
+          <div id="creds-user-title" class="modal-title">UPDATE USER CREDENTIALS</div>
+        </div>
+        <button type="button" class="modal-close-btn" aria-label="Close">✕</button>
+      </div>
+      <form id="form-user-credentials">
+        <div class="modal-body">
+          <div class="ud-modal-note mono">REQUIRES SERVICE-ACCOUNT MODE // FIREBASE AUTH IS UPDATED FIRST, THEN THE PROFILE EMAIL IS MIRRORED.</div>
+
+          <div class="ud-field">
+            <label class="form-label" for="creds-email">New Email Address</label>
+            <input type="email" id="creds-email" class="ud-input" placeholder="Enter new email (leave blank to keep unchanged)" autocomplete="off" />
+          </div>
+
+          <div class="ud-field">
+            <label class="form-label" for="creds-password">New Password</label>
+            <input type="text" id="creds-password" class="ud-input mono" placeholder="Enter new password (min 6 chars, blank to keep)" autocomplete="off" />
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary modal-close-btn">Cancel</button>
+          <button type="submit" class="btn btn-primary">Update Credentials</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       ULTRA-PREMIUM GLASS LOGIN PORTAL (High Security)
+       ====================================================================== -->
+  <div id="login-portal">
+    <div class="login-card">
+      <div class="login-brand">
+        <img class="login-emblem" src="assets/app_logo.webp" alt="Arena X logo" />
+        <div class="login-brand-text">
+          <div class="login-title">ARENA X</div>
+          <div class="login-sub">Admin Console</div>
+        </div>
+      </div>
+
+      <div id="login-error" class="login-error" role="alert" aria-live="assertive"></div>
+
+      <form id="login-form" class="login-form">
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input type="email" id="login-email" class="login-input" placeholder="Enter your email" required autocomplete="username" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" id="login-password" class="login-input" placeholder="••••••••••••" required autocomplete="current-password" />
+          <button type="button" id="toggle-password" class="login-toggle" aria-label="Show password">👁</button>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">2FA Code (only if enabled)</label>
+          <input type="text" id="login-totp" class="login-input" placeholder="6-digit code" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" autocomplete="one-time-code" />
+        </div>
+
+        <button type="submit" id="btn-login-submit" class="btn-login-submit">Sign In</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Global Toast Notification Container -->
+  <div id="toast-container"></div>
+
+  <!-- Modular Scripts -->
+  <script src="js/auth.js?v=20261221a"></script>
+  <script src="js/tab_analytics.js?v=20261221a"></script>
+  <script src="js/tab_operations.js?v=20261221a"></script>
+  <script src="js/tab_payments.js?v=20261221a"></script>
+  <script src="js/tab_users.js?v=20261221a"></script>
+  <script src="js/tab_settings.js?v=20261221a"></script>
+  <script src="js/core.js?v=20261221a"></script>
+
+</body>
+</html>

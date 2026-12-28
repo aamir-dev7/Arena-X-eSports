@@ -1,0 +1,12 @@
+target
+.env
+.env.*
+!.env.example
+.admin_state
+service-account*.json
+*firebase-adminsdk*.json
+*.pem
+*.key
+*.p12
+*.pfx
+*.md

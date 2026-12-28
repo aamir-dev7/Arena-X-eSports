@@ -1,0 +1,22 @@
+# One-click Render blueprint. Push the repo, then Render -> New -> Blueprint.
+services:
+  - type: web
+    name: arena-x-engine
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./admin-panel/Dockerfile
+    dockerContext: ./admin-panel
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: FIREBASE_API_KEY
+        sync: false
+      - key: FIREBASE_PROJECT_ID
+        sync: false
+      - key: FIREBASE_SERVICE_ACCOUNT_JSON
+        sync: false

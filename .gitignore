@@ -1,0 +1,60 @@
+# IDE & OS
+*.iml
+.idea/
+.DS_Store
+Thumbs.db
+captures/
+
+# Android / Gradle build outputs
+.gradle/
+.kotlin/
+/build/
+**/build/
+.externalNativeBuild/
+.cxx/
+dist/
+*.apk
+*.aab
+
+# Local SDK & machine paths
+local.properties
+
+# Secrets & Environment Variables (NEVER commit)
+.env
+.env.*
+!.env.example
+!admin-panel/.env.example
+
+# Firebase project configs & credentials (NEVER commit)
+.firebaserc
+google-services.json
+app/google-services.json
+service-account*.json
+admin-panel/service-account.json
+*firebase-adminsdk*.json
+*-credentials.json
+
+# Signing keys & certificates (NEVER commit)
+debug.keystore
+*.keystore
+*.jks
+*.pem
+*.key
+*.p12
+*.pfx
+*.crt
+*.der
+keystore/
+
+# Rust admin panel build artifacts & local state
+admin-panel/target/
+admin-panel/.admin_state/
+admin-panel/recovered_server_*.txt
+
+# Dependencies, tools & logs
+node_modules/
+.tools/
+.aistudio/
+.youpi-data/
+.chrome-test-profile/
+*.log

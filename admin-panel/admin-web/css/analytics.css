@@ -1,0 +1,1023 @@
+/* ==========================================================================
+   ARENA X — ANALYTICS / TELEMETRY DECK
+   Scoped to #tab-analytics only. Sharp geometry: max radius 4px.
+   ========================================================================== */
+
+#tab-analytics {
+  --ax-bg: #07090C;
+  --ax-panel: #0A0D13;
+  --ax-line: rgba(255, 255, 255, 0.09);
+  --ax-line-soft: rgba(255, 255, 255, 0.055);
+  --ax-line-bright: rgba(255, 255, 255, 0.16);
+  --ax-text: #E9EEF6;
+  --ax-dim: #8B99AD;
+  --ax-dim-2: #5D6B7E;
+  --ax-crimson: #FF2A44;
+  --ax-mint: #2EE6A8;
+  --ax-sky: #58C7FF;
+  --ax-amber: #F59E0B;
+  --ax-mono: "JetBrains Mono", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --ax-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+  color: var(--ax-text);
+  padding-bottom: 6px;
+}
+
+#tab-analytics .mono {
+  font-family: var(--ax-mono);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+#tab-analytics .ax-micro {
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ax-dim);
+}
+
+/* --------------------------------------------------------------------------
+   HERO / COMMAND STRIP
+   -------------------------------------------------------------------------- */
+#tab-analytics .ax-hero {
+  position: relative;
+  overflow: hidden;
+  border-top: 1px solid var(--ax-line);
+  border-bottom: 1px solid var(--ax-line);
+  background:
+    linear-gradient(90deg, rgba(255, 42, 68, 0.075), transparent 34%),
+    radial-gradient(720px 220px at 84% -20%, rgba(255, 42, 68, 0.10), transparent 70%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.018), transparent 55%),
+    var(--ax-panel);
+  padding: 15px 20px 0;
+}
+
+#tab-analytics .ax-hero::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 96px;
+  height: 2px;
+  background: linear-gradient(90deg, var(--ax-crimson), transparent);
+  box-shadow: 0 0 16px rgba(255, 42, 68, 0.45);
+}
+
+#tab-analytics .ax-hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.5;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.018) 0 1px,
+    transparent 1px 4px
+  );
+}
+
+#tab-analytics .ax-hero > * {
+  position: relative;
+  z-index: 1;
+}
+
+#tab-analytics .ax-hero-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding-bottom: 14px;
+}
+
+#tab-analytics .ax-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  font-family: var(--ax-mono);
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ax-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#tab-analytics .ax-eyebrow-mark {
+  width: 3px;
+  height: 12px;
+  flex: none;
+  background: var(--ax-crimson);
+  transform: skewX(-18deg);
+  box-shadow: 0 0 12px rgba(255, 42, 68, 0.55);
+}
+
+#tab-analytics .ax-eyebrow-code {
+  padding-left: 9px;
+  border-left: 1px solid var(--ax-line);
+  color: var(--ax-dim-2);
+}
+
+#tab-analytics .ax-engine {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex: none;
+  font-family: var(--ax-mono);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ax-mint);
+}
+
+#tab-analytics .ax-engine-state {
+  white-space: nowrap;
+}
+
+#tab-analytics .ax-engine-pulse {
+  width: 54px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--ax-mint), transparent);
+  box-shadow: 0 0 10px rgba(46, 230, 168, 0.5);
+  animation: ax-engine-pulse 2.6s ease-in-out infinite;
+  transform-origin: left center;
+}
+
+#tab-analytics .ax-engine-meta {
+  padding-left: 10px;
+  border-left: 1px solid var(--ax-line);
+  color: var(--ax-dim-2);
+  font-weight: 500;
+}
+
+#tab-analytics .ax-engine.is-offline {
+  color: var(--ax-crimson);
+}
+
+#tab-analytics .ax-engine.is-offline .ax-engine-pulse {
+  background: linear-gradient(90deg, transparent, var(--ax-crimson), transparent);
+  box-shadow: 0 0 10px rgba(255, 42, 68, 0.55);
+  animation: none;
+  opacity: 1;
+}
+
+#tab-analytics .ax-engine.is-syncing {
+  color: var(--ax-amber);
+}
+
+#tab-analytics .ax-engine.is-syncing .ax-engine-pulse {
+  background: linear-gradient(90deg, transparent, var(--ax-amber), transparent);
+  box-shadow: 0 0 10px rgba(245, 158, 11, 0.5);
+}
+
+/* KPI strip: rules and hairlines, not cards. */
+#tab-analytics .ax-kpis {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr 1.08fr 1fr 1fr;
+  gap: 0 26px;
+  padding-bottom: 18px;
+}
+
+#tab-analytics .ax-kpi {
+  position: relative;
+  min-width: 0;
+  padding-top: 12px;
+  border-top: 1px solid var(--ax-line-soft);
+}
+
+#tab-analytics .ax-kpi::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  width: 30px;
+  height: 2px;
+  background: var(--ax-crimson);
+  opacity: 0.85;
+}
+
+#tab-analytics .ax-kpi--live::before { background: var(--ax-mint); }
+#tab-analytics .ax-kpi--slots::before { background: var(--ax-sky); }
+#tab-analytics .ax-kpi--float::before { background: var(--ax-crimson); }
+#tab-analytics .ax-kpi--in::before { background: var(--ax-mint); }
+#tab-analytics .ax-kpi--out::before { background: var(--ax-crimson); }
+
+#tab-analytics .ax-kpi-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 14px;
+}
+
+#tab-analytics .ax-kpi-index {
+  font-family: var(--ax-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.08em;
+  color: var(--ax-dim-2);
+}
+
+#tab-analytics .ax-kpi-label {
+  min-width: 0;
+  font-size: 9.5px;
+  font-weight: 750;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ax-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#tab-analytics .ax-kpi-tag {
+  margin-left: auto;
+  flex: none;
+  padding: 1px 4px;
+  border: 1px solid var(--ax-line-soft);
+  border-radius: 2px;
+  font-family: var(--ax-mono);
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  color: var(--ax-dim-2);
+}
+
+#tab-analytics .ax-kpi-value {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+  margin-top: 8px;
+  min-width: 0;
+  font-family: var(--ax-mono);
+  font-size: clamp(21px, 2.05vw, 32px);
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: -0.045em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  color: var(--ax-text);
+}
+
+#tab-analytics .ax-kpi--lead .ax-kpi-value {
+  font-size: clamp(28px, 2.6vw, 40px);
+  color: #FFFFFF;
+}
+
+#tab-analytics .ax-kpi--float .ax-kpi-value {
+  color: #FFFFFF;
+}
+
+#tab-analytics .ax-kpi--float .ax-kpi-value.is-negative,
+#tab-analytics .ax-kpi--float .ax-kpi-value .is-negative {
+  color: var(--ax-crimson);
+}
+
+#tab-analytics .ax-cur {
+  font-size: 0.48em;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: var(--ax-dim);
+}
+
+#tab-analytics .ax-kpi-rule {
+  position: relative;
+  height: 1px;
+  margin-top: 12px;
+  background: var(--ax-line-soft);
+  overflow: hidden;
+}
+
+#tab-analytics .ax-kpi-rule span {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 34%;
+  height: 1px;
+  background: linear-gradient(90deg, rgba(255, 255, 255, 0.45), transparent);
+}
+
+#tab-analytics .ax-kpi--live .ax-kpi-rule span { background: linear-gradient(90deg, var(--ax-mint), transparent); }
+#tab-analytics .ax-kpi--slots .ax-kpi-rule span { background: linear-gradient(90deg, var(--ax-sky), transparent); }
+#tab-analytics .ax-kpi--float .ax-kpi-rule span { background: linear-gradient(90deg, var(--ax-crimson), transparent); }
+#tab-analytics .ax-kpi--in .ax-kpi-rule span { background: linear-gradient(90deg, var(--ax-mint), transparent); }
+#tab-analytics .ax-kpi--out .ax-kpi-rule span { background: linear-gradient(90deg, var(--ax-crimson), transparent); }
+
+#tab-analytics .ax-kpi-foot {
+  margin-top: 8px;
+  min-height: 12px;
+  font-family: var(--ax-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.08em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  color: var(--ax-dim-2);
+  overflow-wrap: anywhere;
+}
+
+/* Sub-rail: active formats + archive counters */
+#tab-analytics .ax-subrail {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 14px 0 16px;
+  border-top: 1px solid var(--ax-line);
+}
+
+#tab-analytics .ax-formats {
+  flex: 1;
+  min-width: 0;
+}
+
+#tab-analytics .ax-formats-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+#tab-analytics .ax-formats-count {
+  padding-left: 8px;
+  border-left: 1px solid var(--ax-line);
+  font-size: 9px;
+  color: var(--ax-dim-2);
+}
+
+#tab-analytics .ax-formats-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-height: 22px;
+}
+
+/* Angular format chips, cut corner, hairline border via layered background. */
+#tab-analytics .ax-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 11px 4px 8px;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.014)) padding-box,
+    linear-gradient(135deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.07)) border-box;
+  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 0 100%);
+  font-family: var(--ax-mono);
+  max-width: 100%;
+  overflow: hidden;
+  font-size: 9px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ax-text);
+  white-space: nowrap;
+  transition: border-color 160ms var(--ax-ease), transform 160ms var(--ax-ease);
+}
+
+#tab-analytics .ax-chip::before {
+  content: "";
+  width: 2px;
+  height: 10px;
+  flex: none;
+  background: var(--ax-crimson);
+  transform: skewX(-16deg);
+  box-shadow: 0 0 8px rgba(255, 42, 68, 0.45);
+}
+
+#tab-analytics .ax-chip:hover {
+  transform: translateY(-1px);
+}
+
+#tab-analytics .ax-chip--idle {
+  color: var(--ax-dim-2);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.006)) padding-box,
+    linear-gradient(135deg, rgba(255, 255, 255, 0.12), rgba(255, 255, 255, 0.04)) border-box;
+}
+
+#tab-analytics .ax-chip--idle::before {
+  background: var(--ax-dim-2);
+  box-shadow: none;
+}
+
+#tab-analytics .ax-submetrics {
+  display: flex;
+  align-items: stretch;
+  flex: none;
+}
+
+#tab-analytics .ax-submetric {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 94px;
+  padding: 0 16px;
+  border-left: 1px solid var(--ax-line);
+}
+
+#tab-analytics .ax-submetric:first-child {
+  border-left: 0;
+}
+
+#tab-analytics .ax-submetric-val {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ax-text);
+}
+
+/* --------------------------------------------------------------------------
+   SECTION HEAD + CHARTS
+   -------------------------------------------------------------------------- */
+#tab-analytics .ax-section-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 26px 0 12px;
+}
+
+#tab-analytics .ax-section-kicker {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--ax-mono);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ax-dim);
+}
+
+#tab-analytics .ax-slash {
+  position: relative;
+  width: 9px;
+  height: 10px;
+  flex: none;
+}
+
+#tab-analytics .ax-slash::before,
+#tab-analytics .ax-slash::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  width: 2px;
+  height: 10px;
+  background: var(--ax-crimson);
+  transform: skewX(-22deg);
+}
+
+#tab-analytics .ax-slash::before { left: 1px; }
+#tab-analytics .ax-slash::after { left: 6px; opacity: 0.45; }
+
+#tab-analytics .ax-section-title {
+  margin-top: 5px;
+  font-size: clamp(15px, 1.5vw, 18px);
+  font-weight: 750;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ax-text);
+}
+
+#tab-analytics .ax-sync {
+  flex: none;
+  font-size: 8.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ax-dim-2);
+}
+
+#tab-analytics .ax-sync span {
+  margin-left: 6px;
+  color: var(--ax-dim);
+}
+
+#tab-analytics .ax-charts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+#tab-analytics .ax-chart {
+  position: relative;
+  min-width: 0;
+  margin: 0;
+  border: 1px solid var(--ax-line);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.022), transparent 38%),
+    var(--ax-panel);
+}
+
+#tab-analytics .ax-chart::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: -1px;
+  width: 15px;
+  height: 15px;
+  border-top: 1px solid rgba(255, 42, 68, 0.75);
+  border-left: 1px solid rgba(255, 42, 68, 0.75);
+  pointer-events: none;
+}
+
+#tab-analytics .ax-chart::after {
+  content: "";
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 15px;
+  height: 15px;
+  border-right: 1px solid rgba(255, 42, 68, 0.55);
+  border-bottom: 1px solid rgba(255, 42, 68, 0.55);
+  pointer-events: none;
+}
+
+#tab-analytics .ax-chart-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 15px 16px 13px;
+  border-bottom: 1px solid var(--ax-line-soft);
+}
+
+#tab-analytics .ax-chart-id {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  min-width: 0;
+}
+
+#tab-analytics .ax-chart-index {
+  margin-top: 1px;
+  padding: 2px 4px;
+  border: 1px solid var(--ax-line);
+  border-radius: 2px;
+  font-size: 9px;
+  line-height: 1;
+  color: var(--ax-dim-2);
+}
+
+#tab-analytics .ax-chart-title {
+  font-size: 11.5px;
+  font-weight: 750;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+  color: var(--ax-text);
+}
+
+#tab-analytics .ax-chart-sub {
+  margin-top: 3px;
+  font-family: var(--ax-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ax-dim-2);
+}
+
+#tab-analytics .ax-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  flex: none;
+}
+
+#tab-analytics .ax-legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--ax-mono);
+  font-size: 8px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--ax-dim);
+  white-space: nowrap;
+}
+
+#tab-analytics .ax-legend-key {
+  width: 14px;
+  height: 2px;
+  flex: none;
+  background: currentColor;
+  box-shadow: 0 0 6px currentColor;
+}
+
+#tab-analytics .ax-key--mint { color: var(--ax-mint); }
+#tab-analytics .ax-key--crimson { color: var(--ax-crimson); }
+#tab-analytics .ax-key--platinum { color: #DCE6F2; }
+#tab-analytics .ax-key--sky { color: var(--ax-sky); }
+
+#tab-analytics .ax-chart-stage {
+  position: relative;
+  height: 238px;
+  overflow: hidden;
+  cursor: crosshair;
+  touch-action: pan-y;
+  outline: none;
+  background: radial-gradient(420px 160px at 50% 0%, rgba(255, 255, 255, 0.02), transparent 70%);
+  transition: opacity 150ms ease, transform 150ms ease;
+}
+
+#tab-analytics .ax-chart-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0.5;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(255, 255, 255, 0.018) 0 1px,
+    transparent 1px 3px
+  );
+}
+
+#tab-analytics .ax-chart-stage:focus-visible {
+  outline: 1px solid rgba(255, 255, 255, 0.3);
+  outline-offset: -1px;
+}
+
+#tab-analytics .ax-chart-stage.is-morphing {
+  opacity: 0.3;
+  transform: translateY(2px);
+}
+
+#tab-analytics .ax-chart-stage svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* SVG primitives */
+#tab-analytics .ax-grid-line {
+  stroke: rgba(255, 255, 255, 0.065);
+  stroke-width: 0.5;
+  shape-rendering: crispEdges;
+}
+
+#tab-analytics .ax-grid-line--v {
+  stroke: rgba(255, 255, 255, 0.035);
+}
+
+#tab-analytics .ax-axis-label {
+  font-family: var(--ax-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.06em;
+  fill: rgba(139, 153, 173, 0.75);
+}
+
+#tab-analytics .ax-axis-label--y {
+  font-size: 8px;
+  fill: rgba(139, 153, 173, 0.55);
+}
+
+#tab-analytics .ax-line {
+  fill: none;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  vector-effect: non-scaling-stroke;
+  animation: ax-line-draw 1000ms var(--ax-ease) 120ms forwards;
+}
+
+#tab-analytics .ax-line--b {
+  animation-delay: 260ms;
+}
+
+#tab-analytics .ax-area {
+  opacity: 0;
+  animation: ax-area-in 900ms ease-out 380ms forwards;
+}
+
+/* Quiet redraws (resize / refresh fade): skip the one-time draw-in. */
+#tab-analytics .ax-chart-stage.ax-quiet .ax-line {
+  animation: none;
+  stroke-dashoffset: 0;
+}
+
+#tab-analytics .ax-chart-stage.ax-quiet .ax-area {
+  animation: none;
+  opacity: 1;
+}
+
+#tab-analytics .ax-last-marker {
+  stroke-width: 1;
+}
+
+#tab-analytics .ax-hover-line {
+  stroke: rgba(255, 255, 255, 0.3);
+  stroke-width: 0.75;
+  shape-rendering: crispEdges;
+}
+
+#tab-analytics .ax-hover-mark {
+  stroke-width: 1;
+}
+
+#tab-analytics .ax-empty-note {
+  font-family: var(--ax-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.14em;
+  text-anchor: middle;
+  text-transform: uppercase;
+  fill: rgba(139, 153, 173, 0.55);
+}
+
+/* Floating tooltip */
+#tab-analytics .ax-tip {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  min-width: 160px;
+  padding: 9px 10px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 2px;
+  background: rgba(8, 11, 16, 0.96);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 100ms ease;
+}
+
+#tab-analytics .ax-tip::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 22px;
+  height: 1px;
+  background: var(--ax-crimson);
+}
+
+#tab-analytics .ax-tip.is-on {
+  opacity: 1;
+  visibility: visible;
+}
+
+#tab-analytics .ax-tip-day {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 5px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--ax-line-soft);
+  font-family: var(--ax-mono);
+  font-size: 9px;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--ax-text);
+}
+
+#tab-analytics .ax-tip-day span {
+  color: var(--ax-dim-2);
+  letter-spacing: 0.08em;
+}
+
+#tab-analytics .ax-tip-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--ax-mono);
+  font-size: 9px;
+  letter-spacing: 0.06em;
+  line-height: 1.8;
+  color: var(--ax-dim);
+}
+
+#tab-analytics .ax-tip-key {
+  width: 10px;
+  height: 2px;
+  flex: none;
+  background: var(--c, var(--ax-dim));
+  box-shadow: 0 0 5px var(--c, transparent);
+}
+
+#tab-analytics .ax-tip-name {
+  text-transform: uppercase;
+}
+
+#tab-analytics .ax-tip-val {
+  margin-left: auto;
+  color: var(--ax-text);
+  font-variant-numeric: tabular-nums;
+}
+
+#tab-analytics .ax-chart-foot {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  padding: 9px 16px;
+  border-top: 1px solid var(--ax-line-soft);
+  font-family: var(--ax-mono);
+  font-size: 8.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ax-dim-2);
+}
+
+#tab-analytics .ax-chart-foot b {
+  margin-left: 5px;
+  font-weight: 600;
+  color: var(--ax-text);
+  font-variant-numeric: tabular-nums;
+}
+
+#tab-analytics .ax-chart-foot b.is-negative {
+  color: var(--ax-crimson);
+}
+
+#tab-analytics .ax-footline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+  padding-top: 10px;
+  border-top: 1px solid var(--ax-line-soft);
+  font-family: var(--ax-mono);
+  font-size: 8px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ax-dim-2);
+}
+
+#tab-analytics .ax-footline-code {
+  color: var(--ax-dim);
+}
+
+/* --------------------------------------------------------------------------
+   MOTION
+   -------------------------------------------------------------------------- */
+#tab-analytics .ax-rise {
+  animation: ax-rise 520ms var(--ax-ease) both;
+  animation-delay: calc(var(--i, 0) * 40ms);
+}
+
+@keyframes ax-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes ax-line-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes ax-area-in {
+  to { opacity: 1; }
+}
+
+@keyframes ax-engine-pulse {
+  0%, 100% { opacity: 0.35; transform: scaleX(0.72); }
+  50% { opacity: 1; transform: scaleX(1); }
+}
+
+/* --------------------------------------------------------------------------
+   RESPONSIVE
+   -------------------------------------------------------------------------- */
+@media (max-width: 1360px) {
+  #tab-analytics .ax-kpis {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    row-gap: 18px;
+  }
+}
+
+@media (max-width: 1000px) {
+  #tab-analytics .ax-charts {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 860px) {
+  #tab-analytics .ax-hero {
+    padding: 14px 14px 0;
+  }
+
+  #tab-analytics .ax-subrail {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 16px;
+  }
+
+  #tab-analytics .ax-submetrics {
+    width: 100%;
+  }
+
+  #tab-analytics .ax-submetric {
+    flex: 1;
+    min-width: 0;
+    padding: 0 12px;
+  }
+}
+
+@media (max-width: 680px) {
+  #tab-analytics .ax-hero-head {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  #tab-analytics .ax-eyebrow-code {
+    display: none;
+  }
+
+  #tab-analytics .ax-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px 18px;
+  }
+
+  #tab-analytics .ax-kpi--lead {
+    grid-column: span 2;
+  }
+
+  #tab-analytics .ax-section-head {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: 22px;
+  }
+
+  #tab-analytics .ax-chart-stage {
+    height: 208px;
+  }
+
+  #tab-analytics .ax-chart-head {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  #tab-analytics .ax-legend {
+    flex-direction: row;
+    gap: 14px;
+  }
+
+  #tab-analytics .ax-chart-foot {
+    gap: 10px 16px;
+  }
+}
+
+@media (max-width: 420px) {
+  #tab-analytics .ax-kpis {
+    gap: 14px 14px;
+  }
+
+  #tab-analytics .ax-kpi-value {
+    font-size: clamp(16px, 5vw, 20px);
+  }
+
+  #tab-analytics .ax-kpi--lead .ax-kpi-value {
+    font-size: clamp(24px, 7vw, 28px);
+  }
+
+  #tab-analytics .ax-submetric {
+    padding: 0 9px;
+  }
+
+  #tab-analytics .ax-submetric-val {
+    font-size: 13px;
+  }
+}
+
+/* --------------------------------------------------------------------------
+   REDUCED MOTION
+   -------------------------------------------------------------------------- */
+@media (prefers-reduced-motion: reduce) {
+  #tab-analytics .ax-rise {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  #tab-analytics .ax-line {
+    animation: none;
+    stroke-dashoffset: 0;
+  }
+
+  #tab-analytics .ax-area {
+    animation: none;
+    opacity: 1;
+  }
+
+  #tab-analytics .ax-engine-pulse {
+    animation: none;
+    opacity: 1;
+    transform: none;
+  }
+
+  #tab-analytics .ax-chip {
+    transition: none;
+  }
+
+  #tab-analytics .ax-chip:hover {
+    transform: none;
+  }
+
+  #tab-analytics .ax-chart-stage {
+    transition: none;
+  }
+}

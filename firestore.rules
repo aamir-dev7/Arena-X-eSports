@@ -1,0 +1,691 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Administrator check via Auth custom claims or the user's Firestore role.
+    function isAdmin() {
+      return isAuthenticated() && (
+        request.auth.token.get('admin', false) == true ||
+        request.auth.token.get('role', '') == 'ADMIN' ||
+        (exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+         get(/databases/$(database)/documents/users/$(request.auth.uid)).data.get('role', '') == 'ADMIN')
+      );
+    }
+
+    function isNumber(val) {
+      return val is int || val is float;
+    }
+
+    function isPositiveNumber(val) {
+      return isNumber(val) && val > 0;
+    }
+
+    function isNonNegativeNumber(val) {
+      return isNumber(val) && val >= 0;
+    }
+
+    function isValidEmail(email) {
+      return email is string &&
+        email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    // True when the field is omitted from the request (Firestore keeps the old
+    // value) or is present with the same value. Used to enforce immutable
+    // fields safely even when the field is optional.
+    function fieldUnchanged(before, after, field) {
+      return !(field in after) || before.get(field, null) == after.get(field, null);
+    }
+
+    function isValidUser(data, isCreate) {
+      return (!isCreate || data.keys().hasAll([
+          'uid', 'email', 'displayName', 'ign', 'ffUid', 'role',
+          'usableBalance', 'bonusBalance', 'referralBalance', 'walletBalance'
+        ])) &&
+        data.keys().hasOnly([
+          'uid', 'email', 'displayName', 'ign', 'ffUid', 'role',
+          'matchesPlayed', 'totalKills', 'booyahCount', 'isVerified',
+          'globalRank', 'indiaRank', 'arenaRank', 'rating', 'arenaUid',
+          'usableBalance', 'bonusBalance', 'referralBalance', 'walletBalance',
+          'balanceSignature', 'claimedPromoCodes', 'isBanned', 'referredByCode',
+          'currentSessionId', 'createdAt', 'lastSyncAt',
+          'photoUrl', 'bannedAt', 'bannedUntil', 'banReason',
+          'lastVerifiedOrderId'
+        ]) &&
+        data.uid is string && data.uid.size() >= 1 && data.uid.size() <= 128 &&
+        data.email is string && data.email.size() >= 3 && data.email.size() <= 128 && isValidEmail(data.email) &&
+        data.displayName is string && data.displayName.size() <= 64 &&
+        data.ign is string && data.ign.size() <= 64 &&
+        data.ffUid is string && data.ffUid.size() <= 32 &&
+        data.role is string && data.role in ['PLAYER', 'ADMIN', 'MODERATOR'] &&
+        (!('usableBalance' in data) || isNonNegativeNumber(data.usableBalance)) &&
+        (!('bonusBalance' in data) || isNonNegativeNumber(data.bonusBalance)) &&
+        (!('referralBalance' in data) || isNonNegativeNumber(data.referralBalance)) &&
+        (!('walletBalance' in data) || isNonNegativeNumber(data.walletBalance)) &&
+        (!('matchesPlayed' in data) || isNonNegativeNumber(data.matchesPlayed)) &&
+        (!('totalKills' in data) || isNonNegativeNumber(data.totalKills)) &&
+        (!('booyahCount' in data) || isNonNegativeNumber(data.booyahCount)) &&
+        (!('isVerified' in data) || data.isVerified is bool) &&
+        (!('globalRank' in data) || isNonNegativeNumber(data.globalRank)) &&
+        (!('indiaRank' in data) || isNonNegativeNumber(data.indiaRank)) &&
+        (!('arenaRank' in data) || (data.arenaRank is string && data.arenaRank.size() <= 64)) &&
+        (!('rating' in data) || isNonNegativeNumber(data.rating)) &&
+        (!('arenaUid' in data) || (data.arenaUid is string && data.arenaUid.size() <= 32)) &&
+        (!('balanceSignature' in data) || (data.balanceSignature is string && data.balanceSignature.size() <= 256)) &&
+        (!('claimedPromoCodes' in data) || (data.claimedPromoCodes is list && data.claimedPromoCodes.size() <= 500)) &&
+        (!('isBanned' in data) || data.isBanned is bool) &&
+        (!('referredByCode' in data) || (data.referredByCode is string && data.referredByCode.size() <= 32)) &&
+        (!('currentSessionId' in data) || (data.currentSessionId is string && data.currentSessionId.size() <= 128)) &&
+        (!('photoUrl' in data) || (data.photoUrl is string && data.photoUrl.size() <= 900000)) &&
+        (!('bannedAt' in data) || ((isNumber(data.bannedAt) && data.bannedAt >= 0) || data.bannedAt is timestamp)) &&
+        (!('bannedUntil' in data) || (isNumber(data.bannedUntil) && data.bannedUntil >= 0)) &&
+        (!('banReason' in data) || (data.banReason is string && data.banReason.size() <= 200)) &&
+        (!('lastVerifiedOrderId' in data) || (data.lastVerifiedOrderId is string && data.lastVerifiedOrderId.size() <= 64)) &&
+        (!('createdAt' in data) || (isNumber(data.createdAt) || data.createdAt is timestamp)) &&
+        (!('lastSyncAt' in data) || (isNumber(data.lastSyncAt) || data.lastSyncAt is timestamp));
+    }
+
+    function isValidTournament(data) {
+      return data.keys().hasAll([
+          'id', 'title', 'mode', 'format', 'mapName', 'slotsTotal', 'slotsFilled', 'status'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'title', 'mode', 'format', 'mapName', 'entryFee', 'perKill', 'prizePool',
+          'entryType', 'slotsTotal', 'slotsFilled', 'scheduledTime', 'roomReleaseTime',
+          'status', 'rules', 'killPoints', 'placementPointsText',
+          'organizer', 'spectatorAdmin', 'gunAttributes', 'characterSkills', 'emulatorAllowed',
+          'limitedAmmo', 'revealAtTimestamp', 'scheduledTimestamp', 'hideAtTimestamp',
+          'credentialsReleased', 'suspendReason', 'refundIssued', 'suspendedAt'
+        ]) &&
+        data.id is string && data.id.size() >= 1 && data.id.size() <= 64 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+        data.mode is string && data.mode.size() <= 32 &&
+        data.format is string && data.format.size() <= 32 &&
+        data.mapName is string && data.mapName.size() <= 64 &&
+        data.slotsTotal is int && data.slotsTotal > 0 && data.slotsTotal <= 100 &&
+        data.slotsFilled is int && data.slotsFilled >= 0 && data.slotsFilled <= 100 &&
+        data.status is string && data.status.size() <= 32 &&
+        (!('entryFee' in data) || (data.entryFee is string && data.entryFee.size() <= 32)) &&
+        (!('perKill' in data) || (data.perKill is string && data.perKill.size() <= 32)) &&
+        (!('prizePool' in data) || (data.prizePool is string && data.prizePool.size() <= 32)) &&
+        (!('entryType' in data) || (data.entryType is string && data.entryType.size() <= 32)) &&
+        (!('scheduledTime' in data) || (data.scheduledTime is string && data.scheduledTime.size() <= 64)) &&
+        (!('roomReleaseTime' in data) || (data.roomReleaseTime is string && data.roomReleaseTime.size() <= 64)) &&
+        (!('rules' in data) || (data.rules is list && data.rules.size() <= 30)) &&
+        (!('killPoints' in data) || (data.killPoints is int && data.killPoints >= 0)) &&
+        (!('placementPointsText' in data) || (data.placementPointsText is string && data.placementPointsText.size() <= 200)) &&
+        (!('organizer' in data) || (data.organizer is string && data.organizer.size() <= 64)) &&
+        (!('spectatorAdmin' in data) || (data.spectatorAdmin is string && data.spectatorAdmin.size() <= 64)) &&
+        (!('gunAttributes' in data) || data.gunAttributes is bool) &&
+        (!('characterSkills' in data) || data.characterSkills is bool) &&
+        (!('emulatorAllowed' in data) || data.emulatorAllowed is bool) &&
+        (!('limitedAmmo' in data) || data.limitedAmmo is bool) &&
+        (!('revealAtTimestamp' in data) || isNumber(data.revealAtTimestamp)) &&
+        (!('scheduledTimestamp' in data) || isNumber(data.scheduledTimestamp)) &&
+        (!('hideAtTimestamp' in data) || isNumber(data.hideAtTimestamp)) &&
+        (!('credentialsReleased' in data) || data.credentialsReleased is bool) &&
+        (!('suspendReason' in data) || (data.suspendReason is string && data.suspendReason.size() <= 200)) &&
+        (!('refundIssued' in data) || data.refundIssued is bool) &&
+        (!('suspendedAt' in data) || isNumber(data.suspendedAt));
+    }
+
+    function isValidRegistration(data) {
+      return data.keys().hasAll([
+          'id', 'tournamentId', 'userId', 'ign', 'ffUid', 'slotNumber', 'registeredAt', 'refunded'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'tournamentId', 'userId', 'ign', 'ffUid', 'slotNumber',
+          'registeredAt', 'refunded', 'arenaUid', 'teamName', 'teammates'
+        ]) &&
+        data.id is string && data.id.size() >= 1 && data.id.size() <= 64 &&
+        data.tournamentId is string && data.tournamentId.size() >= 1 && data.tournamentId.size() <= 64 &&
+        data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.ign is string && data.ign.size() >= 1 && data.ign.size() <= 50 &&
+        data.ffUid is string && data.ffUid.size() >= 1 && data.ffUid.size() <= 30 &&
+        data.slotNumber is int && data.slotNumber > 0 && data.slotNumber <= 100 &&
+        (data.registeredAt is string || data.registeredAt is timestamp || isNumber(data.registeredAt)) &&
+        data.refunded is bool &&
+        (!('arenaUid' in data) || (data.arenaUid is string && data.arenaUid.size() <= 32)) &&
+        (!('teamName' in data) || (data.teamName == null || (data.teamName is string && data.teamName.size() <= 50))) &&
+        (!('teammates' in data) || (data.teammates is list && data.teammates.size() <= 10));
+    }
+
+    function isValidMatchResult(data) {
+      return data.keys().hasAll(['tournamentId']) &&
+        data.keys().hasOnly([
+          'id', 'tournamentId', 'userId', 'ign', 'ffUid', 'teamName',
+          'placement', 'kills', 'placementPoints', 'killPoints', 'totalPoints',
+          'prizeWon', 'isBooyah', 'standings', 'results'
+        ]) &&
+        data.tournamentId is string && data.tournamentId.size() >= 1 && data.tournamentId.size() <= 64 &&
+        (!('id' in data) || (data.id is string && data.id.size() <= 64)) &&
+        (!('userId' in data) || (data.userId is string && data.userId.size() <= 128)) &&
+        (!('teamName' in data) || (data.teamName is string && data.teamName.size() <= 64)) &&
+        (!('placementPoints' in data) || isNumber(data.placementPoints)) &&
+        (!('killPoints' in data) || isNumber(data.killPoints)) &&
+        (!('totalPoints' in data) || isNumber(data.totalPoints)) &&
+        (!('prizeWon' in data) || isNonNegativeNumber(data.prizeWon)) &&
+        (!('isBooyah' in data) || data.isBooyah is bool) &&
+        (
+          (('standings' in data && data.standings is list && data.standings.size() <= 100) ||
+           ('results' in data && data.results is list && data.results.size() <= 100)) ||
+          (data.keys().hasAll(['ign', 'ffUid', 'placement', 'kills']) &&
+           data.ign is string && data.ign.size() <= 50 &&
+           data.ffUid is string && data.ffUid.size() <= 30 &&
+           data.placement is int && data.placement >= 1 &&
+           data.kills is int && data.kills >= 0)
+        );
+    }
+
+    function isValidDeposit(data) {
+      return data.keys().hasAll([
+          'id', 'orderId', 'gateway', 'userId', 'userEmail', 'amount', 'status', 'requestedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'orderId', 'gateway', 'userId', 'userEmail', 'amount', 'status', 'requestedAt',
+          'transactionId', 'userIgn', 'userArenaUid', 'method', 'utr', 'payeeVpa', 'payeeName',
+          'screenshotUrl', 'rawUpiResponse', 'verifiedBy', 'updatedAt', 'approvedAt', 'rejectedAt',
+          'rejectReason', 'reviewedBy', 'awaitingReview', 'submittedAt'
+        ]) &&
+        data.id is string && data.id.size() >= 1 && data.id.size() <= 64 &&
+        data.orderId is string && data.orderId.size() >= 1 && data.orderId.size() <= 64 &&
+        data.gateway is string && data.gateway.size() <= 32 &&
+        data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.userEmail is string && data.userEmail.size() >= 3 && data.userEmail.size() <= 128 &&
+        isPositiveNumber(data.amount) &&
+        data.status is string && data.status in ['INITIATED', 'PENDING', 'APPROVED', 'SUCCESS', 'REJECTED', 'EXPIRED'] &&
+        (isNumber(data.requestedAt) || data.requestedAt is timestamp) &&
+        (!('transactionId' in data) || (data.transactionId is string && data.transactionId.size() <= 64)) &&
+        (!('userIgn' in data) || (data.userIgn is string && data.userIgn.size() <= 64)) &&
+        (!('userArenaUid' in data) || (data.userArenaUid is string && data.userArenaUid.size() <= 32)) &&
+        (!('method' in data) || (data.method is string && data.method.size() <= 32)) &&
+        (!('utr' in data) || (data.utr is string && data.utr.size() <= 32)) &&
+        (!('payeeVpa' in data) || (data.payeeVpa is string && data.payeeVpa.size() <= 64)) &&
+        (!('payeeName' in data) || (data.payeeName is string && data.payeeName.size() <= 64)) &&
+        (!('screenshotUrl' in data) || (data.screenshotUrl is string && data.screenshotUrl.size() <= 500)) &&
+        (!('rawUpiResponse' in data) || (data.rawUpiResponse is string && data.rawUpiResponse.size() <= 600)) &&
+        (!('verifiedBy' in data) || (data.verifiedBy is string && data.verifiedBy.size() <= 64)) &&
+        (!('updatedAt' in data) || isNumber(data.updatedAt) || data.updatedAt is timestamp) &&
+        (!('approvedAt' in data) || isNumber(data.approvedAt) || data.approvedAt is timestamp) &&
+        (!('rejectedAt' in data) || isNumber(data.rejectedAt) || data.rejectedAt is timestamp) &&
+        (!('rejectReason' in data) || (data.rejectReason is string && data.rejectReason.size() <= 200)) &&
+        (!('reviewedBy' in data) || (data.reviewedBy is string && data.reviewedBy.size() <= 64)) &&
+        (!('awaitingReview' in data) || data.awaitingReview is bool) &&
+        (!('submittedAt' in data) || isNumber(data.submittedAt) || data.submittedAt is timestamp);
+    }
+
+    function isValidWithdrawal(data) {
+      return data.keys().hasAll([
+          'id', 'userId', 'userEmail', 'amount', 'destination', 'status', 'requestedAt'
+        ]) &&
+        data.keys().hasOnly([
+          'id', 'userId', 'userEmail', 'amount', 'destination', 'status', 'requestedAt',
+          'transactionId', 'userIgn', 'userArenaUid', 'isUpi', 'method', 'payoutRef',
+          'processedAt', 'rejectedAt', 'rejectReason', 'rejectionReason'
+        ]) &&
+        data.id is string && data.id.size() >= 1 && data.id.size() <= 64 &&
+        data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.userEmail is string && data.userEmail.size() >= 3 && data.userEmail.size() <= 128 &&
+        isPositiveNumber(data.amount) &&
+        data.destination is string && data.destination.size() >= 1 && data.destination.size() <= 100 &&
+        data.status is string && data.status in ['PENDING', 'PROCESSING', 'PAID', 'SUCCESS', 'REJECTED'] &&
+        (isNumber(data.requestedAt) || data.requestedAt is timestamp) &&
+        (!('transactionId' in data) || (data.transactionId is string && data.transactionId.size() <= 64)) &&
+        (!('userIgn' in data) || (data.userIgn is string && data.userIgn.size() <= 64)) &&
+        (!('userArenaUid' in data) || (data.userArenaUid is string && data.userArenaUid.size() <= 32)) &&
+        (!('isUpi' in data) || data.isUpi is bool) &&
+        (!('method' in data) || (data.method is string && data.method.size() <= 32)) &&
+        (!('payoutRef' in data) || (data.payoutRef is string && data.payoutRef.size() <= 64)) &&
+        (!('processedAt' in data) || isNumber(data.processedAt) || data.processedAt is timestamp) &&
+        (!('rejectedAt' in data) || isNumber(data.rejectedAt) || data.rejectedAt is timestamp) &&
+        (!('rejectReason' in data) || (data.rejectReason is string && data.rejectReason.size() <= 200)) &&
+        (!('rejectionReason' in data) || (data.rejectionReason is string && data.rejectionReason.size() <= 200));
+    }
+
+    function isValidTransaction(data) {
+      return data.keys().hasAll(['id', 'userId', 'title', 'type', 'amount', 'isCredit', 'status']) &&
+        data.keys().hasOnly([
+          'id', 'userId', 'userEmail', 'title', 'type', 'amount', 'isCredit',
+          'timestamp', 'status', 'referenceId', 'createdAt'
+        ]) &&
+        data.id is string && data.id.size() >= 1 && data.id.size() <= 64 &&
+        data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+        data.type is string && data.type in ['DEPOSIT', 'WITHDRAWAL', 'MATCH_ENTRY', 'MATCH_PRIZE', 'BONUS', 'REFERRAL'] &&
+        isNonNegativeNumber(data.amount) &&
+        data.isCredit is bool &&
+        data.status is string && data.status in ['SUCCESS', 'PENDING', 'PROCESSING', 'FAILED'] &&
+        (!('userEmail' in data) || (data.userEmail is string && data.userEmail.size() <= 128)) &&
+        (!('timestamp' in data) || (data.timestamp is string && data.timestamp.size() <= 64)) &&
+        (!('referenceId' in data) || (data.referenceId is string && data.referenceId.size() <= 64)) &&
+        (!('createdAt' in data) || isNumber(data.createdAt) || data.createdAt is timestamp);
+    }
+
+    function isValidSystemConfig(data) {
+      // Publicly readable: NEVER store secrets in this document.
+      return data.keys().hasOnly([
+          'minVersion', 'maintenance', 'supportHandle', 'upiId', 'payeeName',
+          'youpiEnabled', 'youpiServerUrl', 'engineUrl'
+        ]) &&
+        (!('minVersion' in data) || (data.minVersion is string && data.minVersion.size() <= 32)) &&
+        (!('maintenance' in data) || data.maintenance is bool) &&
+        (!('supportHandle' in data) || (data.supportHandle is string && data.supportHandle.size() <= 64)) &&
+        (!('upiId' in data) || (data.upiId is string && data.upiId.size() <= 64)) &&
+        (!('payeeName' in data) || (data.payeeName is string && data.payeeName.size() <= 100)) &&
+        (!('youpiEnabled' in data) || data.youpiEnabled is bool) &&
+        (!('youpiServerUrl' in data) || (data.youpiServerUrl is string && data.youpiServerUrl.size() <= 200)) &&
+        (!('engineUrl' in data) || (data.engineUrl is string && data.engineUrl.size() <= 200));
+    }
+
+    function isValidReferralConfig(data) {
+      return data.keys().hasOnly([
+          'enabled', 'isEnabled', 'directRate', 'directCommissionRate',
+          'organizerRate', 'organizerBonusRate', 'referralCodeFormat',
+          'minimumQualificationAction', 'maximumCommissionPerUser', 'campaignLimit'
+        ]) &&
+        (!('enabled' in data) || data.enabled is bool) &&
+        (!('isEnabled' in data) || data.isEnabled is bool) &&
+        (!('directRate' in data) || isNumber(data.directRate)) &&
+        (!('directCommissionRate' in data) || isNumber(data.directCommissionRate)) &&
+        (!('organizerRate' in data) || isNumber(data.organizerRate)) &&
+        (!('organizerBonusRate' in data) || isNumber(data.organizerBonusRate)) &&
+        (!('referralCodeFormat' in data) || (data.referralCodeFormat is string && data.referralCodeFormat.size() <= 64)) &&
+        (!('minimumQualificationAction' in data) || (data.minimumQualificationAction is string && data.minimumQualificationAction.size() <= 100)) &&
+        (!('maximumCommissionPerUser' in data) || isNumber(data.maximumCommissionPerUser)) &&
+        (!('campaignLimit' in data) || (data.campaignLimit is int && data.campaignLimit >= 0));
+    }
+
+    // The engine increments usedCount with a numeric transform, which can
+    // yield a double; accept any non-negative number for usedCount.
+    function isValidPromo(data) {
+      return data.keys().hasAll(['code', 'maxUses', 'usedCount', 'active']) &&
+        data.keys().hasOnly(['id', 'code', 'bonusAmount', 'bonus', 'maxUses', 'usedCount', 'active', 'createdAt']) &&
+        data.code is string && data.code.size() >= 1 && data.code.size() <= 32 &&
+        data.maxUses is int && data.maxUses > 0 &&
+        isNonNegativeNumber(data.usedCount) &&
+        data.active is bool &&
+        (!('id' in data) || (data.id is string && data.id.size() <= 64)) &&
+        (!('bonusAmount' in data) || isNonNegativeNumber(data.bonusAmount)) &&
+        (!('bonus' in data) || isNonNegativeNumber(data.bonus)) &&
+        (!('createdAt' in data) || isNumber(data.createdAt) || data.createdAt is timestamp);
+    }
+
+    function isValidNotification(data) {
+      return data.keys().hasAll(['title', 'body']) &&
+        data.keys().hasOnly(['id', 'title', 'body', 'target', 'dispatchedAt']) &&
+        data.title is string && data.title.size() >= 1 && data.title.size() <= 100 &&
+        data.body is string && data.body.size() >= 1 && data.body.size() <= 500 &&
+        (!('id' in data) || (data.id is string && data.id.size() <= 64)) &&
+        (!('target' in data) || (data.target is string && data.target.size() <= 32)) &&
+        (!('dispatchedAt' in data) || isNumber(data.dispatchedAt) || data.dispatchedAt is timestamp);
+    }
+
+    function isValidBankCredit(data) {
+      return data.keys().hasAll(['amount']) &&
+        data.keys().hasOnly([
+          'id', 'amount', 'utr', 'orderId', 'rawSms', 'message', 'text',
+          'receivedAt', 'consumed', 'consumedByOrderId', 'consumedByUserId', 'consumedAt'
+        ]) &&
+        isPositiveNumber(data.amount) &&
+        (!('id' in data) || (data.id is string && data.id.size() <= 64)) &&
+        (!('utr' in data) || (data.utr is string && data.utr.size() <= 32)) &&
+        (!('orderId' in data) || (data.orderId is string && data.orderId.size() <= 32)) &&
+        (!('rawSms' in data) || (data.rawSms is string && data.rawSms.size() <= 500)) &&
+        (!('message' in data) || (data.message is string && data.message.size() <= 500)) &&
+        (!('text' in data) || (data.text is string && data.text.size() <= 500)) &&
+        (!('receivedAt' in data) || isNumber(data.receivedAt) || data.receivedAt is timestamp) &&
+        (!('consumed' in data) || data.consumed is bool) &&
+        (!('consumedByOrderId' in data) || (data.consumedByOrderId is string && data.consumedByOrderId.size() <= 64)) &&
+        (!('consumedByUserId' in data) || (data.consumedByUserId is string && data.consumedByUserId.size() <= 128)) &&
+        (!('consumedAt' in data) || isNumber(data.consumedAt) || data.consumedAt is timestamp);
+    }
+
+    function isValidAuditLog(data) {
+      return data.keys().hasAll(['action']) &&
+        data.keys().hasOnly(['id', 'action', 'adminUid', 'adminEmail', 'targetId', 'details', 'timestamp']) &&
+        data.action is string && data.action.size() >= 1 && data.action.size() <= 100 &&
+        (!('id' in data) || (data.id is string && data.id.size() <= 64)) &&
+        (!('adminUid' in data) || (data.adminUid is string && data.adminUid.size() <= 128)) &&
+        (!('adminEmail' in data) || (data.adminEmail is string && data.adminEmail.size() <= 128)) &&
+        (!('targetId' in data) || (data.targetId is string && data.targetId.size() <= 128)) &&
+        (!('details' in data) || data.details is map || (data.details is string && data.details.size() <= 1000)) &&
+        (!('timestamp' in data) || isNumber(data.timestamp) || data.timestamp is timestamp);
+    }
+
+    function isValidBanner(data) {
+      return data.keys().hasAll(['title', 'imageUrl']) &&
+        data.keys().hasOnly(['id', 'title', 'imageUrl', 'actionRoute', 'createdAt']) &&
+        data.title is string && data.title.size() <= 100 &&
+        data.imageUrl is string && data.imageUrl.size() <= 500 &&
+        (!('id' in data) || (data.id is string && data.id.size() <= 64)) &&
+        (!('actionRoute' in data) || (data.actionRoute is string && data.actionRoute.size() <= 64)) &&
+        (!('createdAt' in data) || isNumber(data.createdAt) || data.createdAt is timestamp);
+    }
+
+    function isValidReferral(data) {
+      return data.keys().hasAll(['referrerId', 'referredUserId']) &&
+        data.keys().hasOnly([
+          'id', 'referrerId', 'referredUserId', 'referredUsername', 'joinDate',
+          'status', 'qualifyingAction', 'depositAmount', 'commissionEarned', 'rewardAmount', 'updatedAt'
+        ]) &&
+        data.referrerId is string && data.referrerId.size() <= 128 &&
+        data.referredUserId is string && data.referredUserId.size() <= 128 &&
+        (!('id' in data) || (data.id is string && data.id.size() <= 64)) &&
+        (!('referredUsername' in data) || (data.referredUsername is string && data.referredUsername.size() <= 64)) &&
+        (!('joinDate' in data) || (data.joinDate is string && data.joinDate.size() <= 64)) &&
+        (!('status' in data) || (data.status is string && data.status.size() <= 32)) &&
+        (!('qualifyingAction' in data) || (data.qualifyingAction is string && data.qualifyingAction.size() <= 100)) &&
+        (!('depositAmount' in data) || isNonNegativeNumber(data.depositAmount)) &&
+        (!('commissionEarned' in data) || isNonNegativeNumber(data.commissionEarned)) &&
+        (!('rewardAmount' in data) || isNonNegativeNumber(data.rewardAmount)) &&
+        (!('updatedAt' in data) || (data.updatedAt is string && data.updatedAt.size() <= 64));
+    }
+
+    function isValidDeviceReferral(data) {
+      return data.keys().hasAll(['deviceFingerprint', 'claimedByUid', 'referralCodeUsed']) &&
+        data.keys().hasOnly([
+          'deviceFingerprint', 'claimedByUid', 'claimedByEmail', 'referralCodeUsed',
+          'claimedAtTimestamp', 'deviceModel', 'androidVersion'
+        ]) &&
+        data.deviceFingerprint is string && data.deviceFingerprint.size() <= 64 &&
+        data.claimedByUid is string && data.claimedByUid.size() <= 128 &&
+        data.referralCodeUsed is string && data.referralCodeUsed.size() <= 32 &&
+        (!('claimedByEmail' in data) || (data.claimedByEmail is string && data.claimedByEmail.size() <= 128)) &&
+        (!('claimedAtTimestamp' in data) || isNumber(data.claimedAtTimestamp) || data.claimedAtTimestamp is timestamp) &&
+        (!('deviceModel' in data) || (data.deviceModel is string && data.deviceModel.size() <= 100)) &&
+        (!('androidVersion' in data) || (data.androidVersion is string && data.androidVersion.size() <= 32));
+    }
+
+    function isValidMatchProof(data) {
+      return data.keys().hasAll(['tournamentId', 'userId', 'ign', 'ffUid', 'killsClaimed', 'rankClaimed', 'imageUri', 'status']) &&
+        data.keys().hasOnly([
+          'id', 'tournamentId', 'tournamentTitle', 'userId', 'ign', 'ffUid',
+          'killsClaimed', 'rankClaimed', 'imageUri', 'status', 'submittedAt', 'reviewNote'
+        ]) &&
+        data.tournamentId is string && data.tournamentId.size() <= 64 &&
+        data.userId is string && data.userId.size() <= 128 &&
+        data.ign is string && data.ign.size() <= 50 &&
+        data.ffUid is string && data.ffUid.size() <= 30 &&
+        data.killsClaimed is int && data.killsClaimed >= 0 &&
+        data.rankClaimed is int && data.rankClaimed >= 1 &&
+        data.imageUri is string && data.imageUri.size() <= 500 &&
+        data.status is string && data.status in ['PENDING', 'APPROVED', 'REJECTED'] &&
+        (!('id' in data) || (data.id is string && data.id.size() <= 64)) &&
+        (!('tournamentTitle' in data) || (data.tournamentTitle is string && data.tournamentTitle.size() <= 100)) &&
+        (!('submittedAt' in data) || (data.submittedAt is string && data.submittedAt.size() <= 64)) &&
+        (!('reviewNote' in data) || (data.reviewNote is string && data.reviewNote.size() <= 200));
+    }
+
+    // Collection: users
+    match /users/{userId} {
+      // Privacy: a player can only read their own profile; admins can read all.
+      allow read: if isAuthenticated() && (isOwner(userId) || isAdmin());
+
+      // Create: only the owner's own document, with the player role, zero
+      // balances and no ban flag. Full schema validation applies.
+      allow create: if isAuthenticated() &&
+        isOwner(userId) &&
+        isValidUser(request.resource.data, true) &&
+        request.resource.data.role == 'PLAYER' &&
+        request.resource.data.usableBalance == 0 &&
+        request.resource.data.bonusBalance == 0 &&
+        request.resource.data.referralBalance == 0 &&
+        request.resource.data.walletBalance == 0 &&
+        (!('isBanned' in request.resource.data) || request.resource.data.isBanned == false);
+
+      // Update: admins may update any validated field. Owners may update their
+      // own document only while not banned. Identity, role, ban state, claimed
+      // promos and all balances are immutable from the client: every balance
+      // change (deposit, prize, refund, promo, referral) is server-only.
+      allow update: if isAuthenticated() && isValidUser(request.resource.data, false) && (
+        isAdmin() || (
+          isOwner(userId) &&
+          (!('isBanned' in resource.data) || resource.data.isBanned != true) &&
+          fieldUnchanged(resource.data, request.resource.data, 'uid') &&
+          fieldUnchanged(resource.data, request.resource.data, 'email') &&
+          fieldUnchanged(resource.data, request.resource.data, 'role') &&
+          fieldUnchanged(resource.data, request.resource.data, 'isBanned') &&
+          fieldUnchanged(resource.data, request.resource.data, 'bannedAt') &&
+          fieldUnchanged(resource.data, request.resource.data, 'bannedUntil') &&
+          fieldUnchanged(resource.data, request.resource.data, 'banReason') &&
+          fieldUnchanged(resource.data, request.resource.data, 'claimedPromoCodes') &&
+          fieldUnchanged(resource.data, request.resource.data, 'referredByCode') &&
+          request.resource.data.usableBalance == resource.data.usableBalance &&
+          request.resource.data.bonusBalance == resource.data.bonusBalance &&
+          request.resource.data.referralBalance == resource.data.referralBalance &&
+          request.resource.data.walletBalance == resource.data.walletBalance
+        )
+      );
+
+      allow delete: if isAdmin();
+    }
+
+    // Collection: tournaments
+    // Public read is intentional: the Android app listens to this collection
+    // before login. Match room credentials are NOT stored in this document in
+    // the target model (they are delivered through an authenticated per-player
+    // path), so roomId/roomPassword are intentionally excluded from the schema.
+    match /tournaments/{tournamentId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidTournament(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // Collection: registrations
+    match /registrations/{regId} {
+      allow read: if isAuthenticated() && (
+        request.auth.uid == resource.data.userId || isAdmin()
+      );
+      allow create, update: if isAdmin() && isValidRegistration(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // Collection: deposits
+    match /deposits/{depositId} {
+      allow read: if isAuthenticated() && (
+        request.auth.uid == resource.data.userId || isAdmin()
+      );
+
+      // Create: owner only, INITIATED or PENDING, never pre-approved/verified.
+      allow create: if isAuthenticated() &&
+        isOwner(request.resource.data.userId) &&
+        isValidDeposit(request.resource.data) &&
+        request.resource.data.status in ['INITIATED', 'PENDING'] &&
+        !('approvedAt' in request.resource.data) &&
+        !('verifiedBy' in request.resource.data);
+
+      // Update: admins may review/approve/reject any validated deposit. An
+      // owner may only move INITIATED/PENDING -> PENDING and attach a UTR;
+      // players can never set APPROVED, approvedAt or verifiedBy.
+      allow update: if isAuthenticated() && isValidDeposit(request.resource.data) && (
+        isAdmin() || (
+          isOwner(resource.data.userId) &&
+          request.resource.data.userId == resource.data.userId &&
+          resource.data.status in ['INITIATED', 'PENDING'] &&
+          request.resource.data.status == 'PENDING' &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'utr']) &&
+          'utr' in request.resource.data &&
+          request.resource.data.utr is string &&
+          request.resource.data.utr.size() >= 1 &&
+          request.resource.data.utr.size() <= 32 &&
+          !('approvedAt' in request.resource.data) &&
+          !('verifiedBy' in request.resource.data)
+        )
+      );
+
+      allow delete: if isAdmin();
+    }
+
+    // Collection: withdrawals
+    match /withdrawals/{withdrawalId} {
+      allow read: if isAuthenticated() && (
+        request.auth.uid == resource.data.userId || isAdmin()
+      );
+
+      // Create: owner only, PENDING, minimum amount 50.
+      allow create: if isAuthenticated() &&
+        isOwner(request.resource.data.userId) &&
+        isValidWithdrawal(request.resource.data) &&
+        request.resource.data.status == 'PENDING' &&
+        request.resource.data.amount >= 50 &&
+        !('processedAt' in request.resource.data);
+
+      allow update: if isAdmin() && isValidWithdrawal(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // Collection: transactions
+    match /transactions/{txId} {
+      allow read: if isAuthenticated() && (
+        request.auth.uid == resource.data.userId || isAdmin()
+      );
+      // The wallet ledger is server-written only.
+      allow create, update: if isAdmin() && isValidTransaction(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // Collection: promos
+    match /promos/{promoId} {
+      allow read: if isAuthenticated();
+      // Redemption is server-side; clients can never mutate usage counters.
+      allow create, update: if isAdmin() && isValidPromo(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // Collection: email_otps (ephemeral signup OTPs)
+    // Admin/server only for all operations: unauthenticated clients must never
+    // create, read, overwrite or delete OTP records.
+    match /email_otps/{emailDoc} {
+      allow read, write: if isAdmin();
+    }
+
+    // Collection: mail (outbound email queue)
+    // Admin/server only: prevents authenticated players from using the queue
+    // as an email relay.
+    match /mail/{mailId} {
+      allow read, write: if isAdmin();
+    }
+
+    // Collection: device_referrals
+    match /device_referrals/{deviceFingerprint} {
+      allow read: if isAuthenticated() && (
+        request.auth.uid == resource.data.claimedByUid || isAdmin()
+      );
+      // The app records the hardware fingerprint at signup to stop multi-account
+      // referral farming. A player may only claim a fingerprint for themselves;
+      // an existing claim can never be modified or deleted by a player.
+      allow create: if isAuthenticated() &&
+        isValidDeviceReferral(request.resource.data) &&
+        request.resource.data.claimedByUid == request.auth.uid;
+      allow update, delete: if isAdmin();
+    }
+
+    // Collection: referrals
+    match /referrals/{refId} {
+      allow read: if isAuthenticated() && (
+        request.auth.uid == resource.data.referrerId ||
+        request.auth.uid == resource.data.referredUserId ||
+        isAdmin()
+      );
+      // A newly referred player may create their own PENDING tracking row with
+      // zero commission; only the engine may mark it COMPLETED/REWARDED or move
+      // money, so a player can never self-credit a referral reward.
+      allow create: if isAuthenticated() && isValidReferral(request.resource.data) && (
+        isAdmin() || (
+          request.auth.uid == request.resource.data.referredUserId &&
+          request.resource.data.referrerId != request.resource.data.referredUserId &&
+          request.resource.data.get('status', 'PENDING') == 'PENDING' &&
+          request.resource.data.get('commissionEarned', 0) == 0 &&
+          request.resource.data.get('rewardAmount', 0) == 0
+        )
+      );
+      allow update: if isAdmin() && isValidReferral(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // Collection: referral_rewards
+    match /referral_rewards/{rewardId} {
+      allow read: if isAuthenticated() && (
+        request.auth.uid == resource.data.userId ||
+        request.auth.uid == resource.data.referenceUser ||
+        isAdmin()
+      );
+      allow write: if isAdmin();
+    }
+
+    // Collection: match_proofs
+    match /match_proofs/{proofId} {
+      allow read: if isAuthenticated() && (
+        request.auth.uid == resource.data.userId || isAdmin()
+      );
+      // Players may submit proofs only for themselves and only as PENDING.
+      allow create: if isAuthenticated() &&
+        request.auth.uid == request.resource.data.userId &&
+        request.resource.data.status == 'PENDING' &&
+        isValidMatchProof(request.resource.data);
+      allow update, delete: if isAdmin();
+    }
+
+    // Collection: notifications
+    match /notifications/{notifId} {
+      allow read: if isAuthenticated();
+      allow create, update: if isAdmin() && isValidNotification(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // Collection: banners
+    match /banners/{bannerId} {
+      allow read: if isAuthenticated();
+      allow create, update: if isAdmin() && isValidBanner(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // Collection: system_config
+    // Publicly readable for pre-login app bootstrap; never store secrets here.
+    match /system_config/{configId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidSystemConfig(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // Collection: referral_config
+    match /referral_config/{configId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidReferralConfig(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // Collection: match_results
+    match /match_results/{tournamentId} {
+      allow read: if true;
+      allow create, update: if isAdmin() && isValidMatchResult(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // Collection: bank_credits
+    match /bank_credits/{creditId} {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin() && isValidBankCredit(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // Collection: audit_logs
+    match /audit_logs/{logId} {
+      allow read: if isAdmin();
+      allow create, update: if isAdmin() && isValidAuditLog(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    // Default deny: every collection/path not matched above is closed.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

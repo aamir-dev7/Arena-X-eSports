@@ -24,7 +24,12 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
-      - uses: android-actions/setup-android@v3
+      - name: Accept Android SDK licenses
+        run: |
+          SDK_DIR="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          echo "ANDROID_HOME=$SDK_DIR" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_DIR" >> "$GITHUB_ENV"
+          yes | "$SDK_DIR"/cmdline-tools/*/bin/sdkmanager --licenses >/dev/null 2>&1 || true
       - name: Ensure ephemeral debug keystore
         run: |
           mkdir -p "$HOME/.android"

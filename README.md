@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/assets/hero-banner.jpg" alt="Arena X Esports Platform — Native Kotlin Android Client & Rust Authoritative Engine" width="100%" />
+<img src="docs/assets/hero-banner.png" alt="Arena X Esports Platform — Native Kotlin Android Client & Rust Authoritative Engine" width="100%" />
 
 <br />
 <br />
@@ -31,7 +31,7 @@ Native **Kotlin + Jetpack Compose** player client paired with a blazing-fast **R
 ## Preview
 
 <p align="center">
-  <img src="docs/assets/platform-showcase.jpg" alt="Arena X Android Player App & Web Admin Command Center" width="100%" />
+  <img src="docs/assets/platform-showcase.png" alt="Arena X Android Player App & Web Admin Command Center" width="100%" />
 </p>
 
 <br />
@@ -85,7 +85,7 @@ Most mobile esports communities run on manual WhatsApp groups, spreadsheets, or 
 ## Server-Authoritative Architecture
 
 <p align="center">
-  <img src="docs/assets/security-architecture.jpg" alt="Server-Authoritative Architecture: Android Client, Rust Axum Engine, and Cloud Firestore" width="100%" />
+  <img src="docs/assets/security-architecture.png" alt="Server-Authoritative Architecture: Android Client, Rust Axum Engine, and Cloud Firestore" width="100%" />
 </p>
 
 > **Money-flow contract:** The Android client can **never** increase a wallet balance. Deposits, prizes, refunds, entry fees, and referral commissions are validated and committed atomically by the Rust engine under a service account. Read the full trust boundary in [SECURITY.md](SECURITY.md).
